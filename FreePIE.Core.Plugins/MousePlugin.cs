@@ -16,6 +16,8 @@ namespace FreePIE.Core.Plugins
         // Mouse position state variables
         private double deltaXOut;
         private double deltaYOut;
+        private int? xOut;
+        private int? yOut;
         private int wheel;
         public const int WheelMax = 120;
 
@@ -81,6 +83,9 @@ namespace FreePIE.Core.Plugins
 
         public override void DoBeforeNextExecute()
         {
+            if (xOut.HasValue || yOut.HasValue)
+                SendAbsoluteMove();
+
             // If a mouse command was given in the script, issue it all at once right here
             if ((int)deltaXOut != 0 || (int)deltaYOut != 0 || wheel != 0)
             {
@@ -107,6 +112,49 @@ namespace FreePIE.Core.Plugins
             currentMouseState = null;  // flush the mouse state
 
             setButtonPressedStrategy.Do();
+        }
+
+        private void SendAbsoluteMove()
+        {
+            int cursorX, cursorY, left, top, width, height;
+            PhysicalScreen.GetCursorPosition(out cursorX, out cursorY);
+            PhysicalScreen.GetVirtualScreen(out left, out top, out width, out height);
+
+            var input = new MouseKeyIO.INPUT[1];
+            input[0].type = MouseKeyIO.INPUT_MOUSE;
+            input[0].mi = MouseInput(
+                PhysicalScreen.ToAbsolute(xOut ?? cursorX, left, width),
+                PhysicalScreen.ToAbsolute(yOut ?? cursorY, top, height),
+                0, 0, MouseKeyIO.MOUSEEVENTF_MOVE | MouseKeyIO.MOUSEEVENTF_ABSOLUTE | MouseKeyIO.MOUSEEVENTF_VIRTUALDESK);
+
+            MouseKeyIO.SendInput(1, input, Marshal.SizeOf(input[0].GetType()));
+
+            xOut = null;
+            yOut = null;
+        }
+
+        public int X
+        {
+            get
+            {
+                int x, y;
+                PhysicalScreen.GetCursorPosition(out x, out y);
+                return x;
+            }
+
+            set { xOut = value; }
+        }
+
+        public int Y
+        {
+            get
+            {
+                int x, y;
+                PhysicalScreen.GetCursorPosition(out x, out y);
+                return y;
+            }
+
+            set { yOut = value; }
         }
 
         public double DeltaX
@@ -262,6 +310,20 @@ namespace FreePIE.Core.Plugins
         {
             get { return plugin.DeltaY; }
             set { plugin.DeltaY = value; }
+        }
+
+        [Documentation("Horizontal cursor position in physical pixels on the desktop, 0 is the left edge of the main screen. Set it to move the cursor there")]
+        public int x
+        {
+            get { return plugin.X; }
+            set { plugin.X = value; }
+        }
+
+        [Documentation("Vertical cursor position in physical pixels on the desktop, 0 is the top edge of the main screen. Set it to move the cursor there")]
+        public int y
+        {
+            get { return plugin.Y; }
+            set { plugin.Y = value; }
         }
 
         [Documentation("Wheel movement since the last iteration, one step is wheelMax. Set it to scroll")]
