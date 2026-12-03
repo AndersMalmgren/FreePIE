@@ -8,7 +8,7 @@ FreePIE (Programmable Input Emulator) bridges and emulates input devices. Users 
 
 - .NET Framework 4.8, C# (no `LangVersion` set, so C# 7.3 is the ceiling)
 - SDK-style `.csproj` files with `PackageReference`. Shared settings are in `Directory.Build.props` and `Directory.Build.targets`
-- IronPython 2.7.5 as the script engine, Ninject for DI, Caliburn.Micro (MVVM) + AvalonDock + AvalonEdit for the GUI
+- IronPython 2.7.5 as the script engine, Microsoft.Extensions.DependencyInjection for DI, Caliburn.Micro (MVVM) + AvalonDock + AvalonEdit for the GUI
 - MSTest 4 + NSubstitute for tests
 - License: GPLv2
 
@@ -17,13 +17,13 @@ FreePIE (Programmable Input Emulator) bridges and emulates input devices. Users 
 | Project | Purpose |
 |---|---|
 | `FreePIE.Core.Contracts` | Public plugin API (`IPlugin`, `GlobalType`/`Global` attributes, `Deprecated`). Third-party plugins compile against this, so treat changes as breaking. |
-| `FreePIE.Core` | Script engine (`ScriptEngine/Python`), code completion and AST analysis, globals/script helpers, persistence, settings, `EventAggregator`, Ninject bindings in `Services/ServiceBootstrapper.cs` |
+| `FreePIE.Core` | Script engine (`ScriptEngine/Python`), code completion and AST analysis, globals/script helpers, persistence, settings, `EventAggregator`, service registrations in `Services/ServiceBootstrapper.cs` |
 | `FreePIE.Core.Plugins` | Built-in device plugins (`*Plugin.cs` + a `*Global` class exposed to scripts). Help files in `Help/*.rtf` |
 | `FreePIE.GUI` | WPF app: `Shells/`, `Views/` (View + ViewModel pairs), `Events/`, `Result/` (Caliburn coroutines), `Bootstrap/` |
 | `FreePIE.GUI.CodeCompletion` | Completion popup control for AvalonEdit |
 | `FreePIE.Console` | Headless console host |
 | `FreePIE.Tests.Core`, `FreePIE.Tests.Core.Plugins` | Unit tests |
-| `FreePIE.Tests.Test` | Test infrastructure (`TestBase` with Ninject kernel + NSubstitute helpers) |
+| `FreePIE.Tests.Test` | Test infrastructure (`TestBase` with a service collection + NSubstitute helpers) |
 | `Lib/` | Third-party binaries (IronPython, SlimDX, vJoy, SDKs). Do not modify. |
 | `BuildTools/` | Installer/version build scripts (WiX, MSBuild) and `RuntimeFiles.targets`, the native DLLs, help and pylib copied next to the exe. |
 
@@ -47,7 +47,7 @@ The version is `1.12.<git commit count>` from `BuildTools/get_git_version.xml`. 
 
 - `.cs` and `.xaml` files are picked up automatically, don't list them in the `.csproj`. Images used as WPF resources still need a `<Resource>` item.
 - Files the app needs at runtime that no project references (native DLLs, help, pylib) go in `BuildTools/RuntimeFiles.targets`.
-- New services must be bound in `ServiceBootstrapper` (Core) or the GUI `BootStrapper`.
+- New services must be registered in `ServiceBootstrapper` (Core) or the GUI `BootStrapper`. Nothing is resolved implicitly: concrete classes such as view models need their own registration too. The container is built with `ValidateOnBuild`, and `ServiceBootstrapperTests` catches missing registrations in Core.
 - New plugins go in `FreePIE.Core.Plugins`, inherit `Plugin`, are decorated with `[GlobalType(Type = typeof(XxxGlobal))]`, and get a help file in `Help/`.
 - Keep `FreePIE.Core.Contracts` backward compatible. Mark obsolete script-facing members with `[Deprecated(...)]` instead of removing them.
 - Don't add NuGet packages or upgrade framework/library versions without asking.
@@ -79,7 +79,7 @@ Follow the style of the surrounding code. When in doubt, copy what the nearest s
 - Stay within C# 7.3 / .NET 4.8. No nullable reference types, records, `switch` expressions, file-scoped namespaces, etc.
 - Properties are mostly written as `get { return x; }`; expression-bodied members are rare. Follow the file you are in.
 - LINQ and method-group style (`.Select(Assembly.LoadFile)`, `.ForEach(SetPluginProperties)`) is common and preferred over manual loops when it reads well.
-- Constructor injection via Ninject; use `Func<T>` factories for transient instances (see `MainMenuViewModel`).
+- Constructor injection; use `Func<T>` factories for transient instances (see `MainMenuViewModel`). Register them with `AddFactory<T>()`, or `AddTypeFactory<T>()` for a `Func<Type, T>` that creates types only known at runtime (plugins, script helpers).
 - Fields that never change after construction are `readonly`.
 - Communicate between components through `IEventAggregator` / `IHandle<T>` rather than direct references.
 - GUI: View/ViewModel pairs by Caliburn naming convention (`FooView.xaml` + `FooViewModel.cs`), ViewModels derive from `PropertyChangedBase`/`Screen` and use `NotifyOfPropertyChange(() => Prop)`.
@@ -87,7 +87,7 @@ Follow the style of the surrounding code. When in doubt, copy what the nearest s
 
 ### Tests
 - MSTest (`[TestClass]`, `[TestMethod]`, `[TestInitialize]`, `Assert.ThrowsExactly<T>`), NSubstitute (`Substitute.For<T>()`, `x.Method(Arg.Any<T>()).Returns(...)`).
-- Derive from `TestBase` when you need the Ninject kernel helpers (`Get<T>`, `Stub<T>`, which binds a substitute in the kernel).
+- Derive from `TestBase` when you need the container helpers (`Get<T>`, which creates the type with what the test registered, and `Stub<T>`, which registers a substitute).
 - Test method names are sentences in snake case describing behavior: `Names_are_filtered_by_what_has_been_written`. BDD-style classes (`When_listing_all_core_plugin_types` with a `Context()` initializer) also exist; match the file you add to.
 - Add or update tests for changes in `FreePIE.Core` logic (script engine, code completion, AST, filters).
 

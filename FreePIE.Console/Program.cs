@@ -1,7 +1,5 @@
-﻿using FreePIE.Core.Persistence;
-using FreePIE.Core.Persistence.Paths;
-using FreePIE.Core.Services;
-using Ninject;
+﻿using FreePIE.Core.Services;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FreePIE.Console
 {
@@ -9,8 +7,9 @@ namespace FreePIE.Console
     {
         public static void Main(string[] args)
         {
-            var kernel = ServiceBootstrapper.Create();
-            kernel.Get<ConsoleHost>().Start(args);
+            var collection = ServiceBootstrapper.Create();
+            collection.AddTransient<ConsoleHost>();
+            ServiceBootstrapper.Build(collection).GetRequiredService<ConsoleHost>().Start(args);
         }
     }
 }

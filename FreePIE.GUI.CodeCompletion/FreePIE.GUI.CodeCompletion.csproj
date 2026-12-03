@@ -4,7 +4,7 @@
     <GenerateVersionInfo>true</GenerateVersionInfo>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="AvalonEdit" Version="5.0.2" />
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
     <PackageReference Include="Caliburn.Micro" Version="2.0.1" />
   </ItemGroup>
 </Project>

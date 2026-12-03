@@ -1,6 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <PackageReference Include="Ninject" Version="3.2.2" />
     <PackageReference Include="NSubstitute" Version="6.2.0" />
   </ItemGroup>
   <ItemGroup>

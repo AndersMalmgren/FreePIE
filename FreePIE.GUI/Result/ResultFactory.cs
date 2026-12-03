@@ -1,24 +1,25 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using Caliburn.Micro;
 using FreePIE.GUI.Shells;
-using Ninject;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FreePIE.GUI.Result
 {
     public class ResultFactory : IResultFactory
     {
-        private readonly IKernel kernel;
+        private readonly IServiceProvider serviceProvider;
 
-        public ResultFactory(IKernel kernel)
+        public ResultFactory(IServiceProvider serviceProvider)
         {
-            this.kernel = kernel;
+            this.serviceProvider = serviceProvider;
         }
 
         public ShowDialogResult<TModel> ShowDialog<TModel>() where TModel : ShellPresentationModel
         {
-            return kernel.Get<ShowDialogResult<TModel>>();
+            return serviceProvider.GetRequiredService<ShowDialogResult<TModel>>();
         }
 
         public FileDialogResult ShowFileDialog(string title, string filter, FileDialogMode mode)
@@ -43,12 +44,12 @@ namespace FreePIE.GUI.Result
 
         public IResult Close()
         {
-            return kernel.Get<CloseResult>();
+            return serviceProvider.GetRequiredService<CloseResult>();
         }
 
         public IResult CloseApp()
         {
-            return kernel.Get<CloseAppResult>();
+            return serviceProvider.GetRequiredService<CloseAppResult>();
         }
 
         public IEnumerable<IResult> Coroutinify(IEnumerable<IResult> results, System.Action cancelCallback)

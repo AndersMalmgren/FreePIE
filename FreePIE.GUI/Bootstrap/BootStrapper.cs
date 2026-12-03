@@ -4,13 +4,20 @@ using System.Linq;
 using System.Windows;
 using Caliburn.Micro;
 using FreePIE.Core.Services;
+using FreePIE.GUI.CodeCompletion;
 using FreePIE.GUI.Common.AvalonDock;
 using FreePIE.GUI.Common.CommandLine;
+using FreePIE.GUI.Common.CommandLine.Commands;
+using FreePIE.GUI.Common.Strategies;
 using FreePIE.GUI.Result;
 using FreePIE.GUI.Shells;
+using FreePIE.GUI.Shells.Curves;
+using FreePIE.GUI.Views.Curves;
 using FreePIE.GUI.Views.Main;
+using FreePIE.GUI.Views.Main.Menu;
+using FreePIE.GUI.Views.Script;
 using FreePIE.GUI.Views.Script.Output;
-using Ninject;
+using Microsoft.Extensions.DependencyInjection;
 using ILog = FreePIE.Core.Common.ILog;
 using Parser = FreePIE.GUI.Common.CommandLine.Parser;
 
@@ -18,7 +25,7 @@ namespace FreePIE.GUI.Bootstrap
 {
     public class Bootstrapper : BootstrapperBase
     {
-        private IKernel kernel;
+        private IServiceProvider serviceProvider;
 
         public Bootstrapper()
         {
@@ -28,28 +35,53 @@ namespace FreePIE.GUI.Bootstrap
 
         protected override void Configure()
         {
-            kernel = ServiceBootstrapper.Create();
-            kernel.Bind<IWindowManager>().To<WindowManager>().InSingletonScope();
-            kernel.Bind<IResultFactory>().To<ResultFactory>();
-            kernel.Bind<IParser>().To<Parser>();
-            kernel.Bind<MainShellViewModel>().ToSelf().InSingletonScope();
-            kernel.Bind<TrayIconViewModel>().ToSelf().InSingletonScope();
-            ConfigurePanels();
+            var collection = ServiceBootstrapper.Create();
+            collection.AddSingleton<IWindowManager, WindowManager>();
+            collection.AddTransient<IResultFactory, ResultFactory>();
+            collection.AddTransient<IParser, Parser>();
+            collection.AddTypeFactory<Command>();
+            collection.AddTransient(typeof(ShowDialogResult<>));
+            collection.AddTransient<CloseResult>();
+            collection.AddTransient<CloseAppResult>();
+            collection.AddTransient<ScriptDialogStrategy>();
+            ConfigureViewModels(collection);
+            ConfigurePanels(collection);
+            serviceProvider = ServiceBootstrapper.Build(collection);
 
             SetupCustomMessageBindings();
         }
 
-	    private void ConfigurePanels()
-	    {
-		    kernel.Bind<PanelViewModel>().To<ConsoleViewModel>();
-			kernel.Bind<PanelViewModel>().To<ErrorsViewModel>();
-			kernel.Bind<PanelViewModel>().To<WatchesViewModel>();
-	    }
+        private static void ConfigureViewModels(IServiceCollection collection)
+        {
+            collection.AddSingleton<MainShellViewModel>();
+            collection.AddSingleton<TrayIconViewModel>();
+            collection.AddTransient<MainMenuViewModel>();
+            collection.AddTransient<SettingsLoaderViewModel>();
+            collection.AddTransient<CompletionPopupViewModel>();
+            collection.AddTransient<ScriptEditorViewModel>();
+            collection.AddFactory<ScriptEditorViewModel>();
+            collection.AddTransient<CurveViewModel>();
+            collection.AddFactory<CurveViewModel>();
 
-	    protected override void OnStartup(object sender, StartupEventArgs e)
-	    {
-	        Coroutine.BeginExecute(kernel
-                .Get<SettingsLoaderViewModel>()
+            collection.AddTransient<AboutViewModel>();
+            collection.AddTransient<BreakpointConditionViewModel>();
+            collection.AddTransient<CurveSettingsViewModel>();
+            collection.AddTransient<NewCurveViewModel>();
+            collection.AddTransient<PluginHelpViewModel>();
+            collection.AddTransient<PluginSettingsViewModel>();
+        }
+
+        private static void ConfigurePanels(IServiceCollection collection)
+        {
+            collection.AddTransient<PanelViewModel, ConsoleViewModel>();
+            collection.AddTransient<PanelViewModel, ErrorsViewModel>();
+            collection.AddTransient<PanelViewModel, WatchesViewModel>();
+        }
+
+        protected override void OnStartup(object sender, StartupEventArgs e)
+        {
+            Coroutine.BeginExecute(serviceProvider
+                .GetRequiredService<SettingsLoaderViewModel>()
                 .Load(OnSettingsLoaded)
                 .ToList()
                 .GetEnumerator());
@@ -63,17 +95,17 @@ namespace FreePIE.GUI.Bootstrap
 
         protected override object GetInstance(Type service, string key)
         {
-            return kernel.Get(service);
+            return serviceProvider.GetRequiredService(service);
         }
-        
+
         protected override IEnumerable<object> GetAllInstances(Type service)
         {
-            return kernel.GetAll(service);
+            return serviceProvider.GetServices(service);
         }
 
         private void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
-            kernel.Get<ILog>().Error(e.ExceptionObject as Exception);
+            serviceProvider.GetRequiredService<ILog>().Error(e.ExceptionObject as Exception);
         }
 
         private void SetupCustomMessageBindings()

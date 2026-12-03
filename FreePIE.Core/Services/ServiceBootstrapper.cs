@@ -1,176 +1,86 @@
 ﻿using System;
-using System.Linq;
 using FreePIE.Core.Common;
 using FreePIE.Core.Common.Events;
+using FreePIE.Core.Contracts;
 using FreePIE.Core.Persistence;
 using FreePIE.Core.Persistence.Paths;
 using FreePIE.Core.Plugins;
 using FreePIE.Core.ScriptEngine;
 using FreePIE.Core.ScriptEngine.CodeCompletion;
 using FreePIE.Core.ScriptEngine.Globals;
+using FreePIE.Core.ScriptEngine.Globals.ScriptHelpers;
 using FreePIE.Core.ScriptEngine.Python;
 using FreePIE.Core.ScriptEngine.ThreadTiming;
-using Ninject;
-using Ninject.Activation;
-using Ninject.Parameters;
+using FreePIE.Core.ScriptEngine.ThreadTiming.Strategies;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FreePIE.Core.Services
 {
     public static class ServiceBootstrapper
     {
-        public static IKernel Create()
+        public static IServiceCollection Create()
         {
-            var kernel = new StandardKernel();
-            AddCustomBindings(kernel);
+            var services = new ServiceCollection();
+            AddFactories(services);
 
-            BindScriptEngine(kernel);
-            BindPersistance(kernel);
-            BindGlobalsProviders(kernel);
-            BindCommon(kernel);
+            AddScriptEngine(services);
+            AddPersistance(services);
+            AddGlobalsProviders(services);
+            AddCommon(services);
 
-            return kernel;
+            return services;
         }
 
-        private static void BindCommon(StandardKernel kernel)
+        public static IServiceProvider Build(IServiceCollection services)
         {
-            kernel.Bind<IEventAggregator>().To<EventAggregator>().InSingletonScope();
-            kernel.Bind<IFileSystem>().To<FileSystem>();
-            kernel.Bind<ILog>().To<Log>();
+            return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
         }
 
-        private static void BindGlobalsProviders(StandardKernel kernel)
+        public static void AddFactories(IServiceCollection services)
         {
-            kernel.Bind<IGlobalProvider>().To<ScriptHelpersGlobalProvider>();
-            kernel.Bind<IGlobalProvider>().To<CurveGlobalProvider>();
+            services.AddTypeFactory<IPlugin>();
+            services.AddTypeFactory<IScriptHelper>();
+            services.AddTypeFactory<Timing>();
+            services.AddFactory<IScriptEngine>();
         }
 
-        private static void BindPersistance(StandardKernel kernel)
+        private static void AddCommon(IServiceCollection services)
         {
-            kernel.Bind<ISettingsManager>().To<SettingsManager>().InSingletonScope();
-            kernel.Bind<IPersistanceManager>().To<PersistanceManager>();
-            kernel.Bind<IPluginInvoker>().To<PluginInvoker>().InSingletonScope();
-
-            kernel.Bind<IPortable>().To<Portable>();
-            kernel.Bind<IPaths>().ToProvider<PathsProvider>().InSingletonScope();
+            services.AddSingleton<IEventAggregator, EventAggregator>();
+            services.AddTransient<IFileSystem, FileSystem>();
+            services.AddTransient<FileSystem>();
+            services.AddTransient<ILog, Log>();
         }
 
-        private static void BindScriptEngine(StandardKernel kernel)
+        private static void AddGlobalsProviders(IServiceCollection services)
         {
-            kernel.Bind<IScriptEngine>().To<PythonScriptEngine>();
-            kernel.Bind<IScriptParser>().To<PythonScriptParser>();
-            kernel.Bind<ICodeCompletionProvider>().To<CodeCompletionProvider>();
-            kernel.Bind<IRuntimeInfoProvider>().To<RuntimeInfoProvider>();
-            kernel.Bind<IScriptInfoProvider>().To<ScriptInfoProvider>();
-            kernel.Bind<IPythonRuntimeInfo>().To<PythonRuntimeInfo>().InSingletonScope();
-            kernel.Bind<IThreadTimingFactory>().To<ThreadTimingFactory>().InSingletonScope();
+            services.AddTransient<IGlobalProvider, ScriptHelpersGlobalProvider>();
+            services.AddTransient<IGlobalProvider, CurveGlobalProvider>();
         }
 
-        public static void AddCustomBindings(IKernel kernel)
+        private static void AddPersistance(IServiceCollection services)
         {
-            //Abstract ninject for invokers
-            kernel.Bind(typeof (Func<>)).ToMethod(CreateGenericFunc).When(VerifyGenericFactoryFunction);
-            kernel.Bind(typeof(Func<,>)).ToMethod(CreateFunc).When(VerifyFactoryFunction);
+            services.AddSingleton<ISettingsManager, SettingsManager>();
+            services.AddTransient<IPersistanceManager, PersistanceManager>();
+            services.AddSingleton<IPluginInvoker, PluginInvoker>();
+
+            services.AddTransient<IPortable, Portable>();
+            services.AddTransient<PortablePaths>();
+            services.AddTransient<UacCompliantPaths>();
+            services.AddSingleton<IPaths>(provider => provider.GetRequiredService<IPortable>().IsPortable
+                ? (IPaths)provider.GetRequiredService<PortablePaths>()
+                : provider.GetRequiredService<UacCompliantPaths>());
         }
 
-        private static bool VerifyFactoryFunction(IRequest request)
+        private static void AddScriptEngine(IServiceCollection services)
         {
-            var genericArguments = request.Service.GetGenericArguments();
-            if (genericArguments.Count() > 2)
-            {
-                return false;
-            }
-
-            return true;
-
-        }
-
-        private static object CreateFunc(IContext ctx)
-        {
-            var functionFactoryType = typeof(FunctionFactory<,>).MakeGenericType(ctx.GenericArguments);
-            var ctor = functionFactoryType.GetConstructors().Single();
-            var functionFactory = ctor.Invoke(new object[] { ctx.Kernel });
-            return functionFactoryType.GetMethod("Create").Invoke(functionFactory, new object[0]);
-        }
-
-        private static bool VerifyGenericFactoryFunction(IRequest request)
-        {
-            var genericArguments = request.Service.GetGenericArguments();
-            if (genericArguments.Count() != 1)
-            {
-                return false;
-            }
-
-            var instanceType = genericArguments.Single();
-            return request.ParentContext.Kernel.CanResolve(new Request(genericArguments[0], null, new IParameter[0], null, false, true)) ||
-                   TypeIsSelfBindable(instanceType);
-        }
-
-        private static object CreateGenericFunc(IContext ctx)
-        {
-            var functionFactoryType = typeof(GenericFunctionFactory<>).MakeGenericType(ctx.GenericArguments);
-            var ctor = functionFactoryType.GetConstructors().Single();
-            var functionFactory = ctor.Invoke(new object[] { ctx.Kernel });
-            return functionFactoryType.GetMethod("Create").Invoke(functionFactory, new object[0]);
-        }
-
-        private static bool TypeIsSelfBindable(Type service)
-        {
-            return !service.IsInterface
-                   && !service.IsAbstract
-                   && !service.IsValueType
-                   && service != typeof(string)
-                   && !service.ContainsGenericParameters;
-        }
-
-        private class GenericFunctionFactory<T>
-        {
-            private readonly IKernel kernel;
-
-            public GenericFunctionFactory(IKernel kernel)
-            {
-                this.kernel = kernel;
-            }
-
-            public Func<T> Create()
-            {
-                return () => this.kernel.Get<T>();
-            }
-        }
-
-        private class FunctionFactory<T, TCast> where T : Type where TCast : class
-        {
-            private readonly IKernel kernel;
-
-            public FunctionFactory(IKernel kernel)
-            {
-                this.kernel = kernel;
-            }
-
-            public Func<T, TCast> Create()
-            {
-                return t => this.kernel.Get(t) as TCast;
-            }
-        }
-
-        private sealed class PathsProvider : IProvider<IPaths>
-        {
-            private readonly IPortable portable;
-            private readonly Func<PortablePaths> portablePaths;
-            private readonly Func<UacCompliantPaths> uacPaths;
-
-            public PathsProvider(IPortable portable, Func<PortablePaths> portablePaths, Func<UacCompliantPaths>  uacPaths)
-            {
-                this.portable = portable;
-                this.portablePaths = portablePaths;
-                this.uacPaths = uacPaths;
-            }
-
-            public object Create(IContext context)
-            {
-                return portable.IsPortable ? portablePaths() : uacPaths() as IPaths;
-            }
-
-            public Type Type { get; private set; }
+            services.AddTransient<IScriptEngine, PythonScriptEngine>();
+            services.AddTransient<IScriptParser, PythonScriptParser>();
+            services.AddTransient<ICodeCompletionProvider, CodeCompletionProvider>();
+            services.AddTransient<IRuntimeInfoProvider, RuntimeInfoProvider>();
+            services.AddTransient<IScriptInfoProvider, ScriptInfoProvider>();
+            services.AddSingleton<IPythonRuntimeInfo, PythonRuntimeInfo>();
+            services.AddSingleton<IThreadTimingFactory, ThreadTimingFactory>();
         }
     }
 }
