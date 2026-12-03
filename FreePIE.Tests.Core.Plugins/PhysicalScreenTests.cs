@@ -15,7 +15,7 @@ namespace FreePIE.Tests.Core.Plugins
                 {
                     var absolute = PhysicalScreen.ToAbsolute(pixel, 0, size);
 
-                    Assert.AreEqual(pixel, (int)((long)absolute * size / 65536), "size {0}", size);
+                    Assert.AreEqual(pixel, (int)((long)absolute * size / 65536), $"size {size}");
                 }
             }
         }

@@ -1,40 +1,8 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>8.0.30703</ProductVersion>
-    <SchemaVersion>2.0</SchemaVersion>
-    <ProjectGuid>{65D8F959-C4AD-4EC9-9EFA-9EBB9D8CA7CB}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>FreePIE.Core.Plugins</RootNamespace>
-    <AssemblyName>FreePIE.Core.Plugins</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <TargetFrameworkProfile />
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>..\FreePIE.GUI\bin\Debug\plugins\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
+    <GenerateVersionInfo>true</GenerateVersionInfo>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <PlatformTarget>x86</PlatformTarget>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>..\FreePIE.GUI\bin\Release\plugins\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Prefer32Bit>false</Prefer32Bit>
+    <OutputPath>..\FreePIE.GUI\bin\$(Configuration)\plugins\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="CannedBytes">
@@ -53,18 +21,12 @@
       <HintPath>..\Lib\Tobii\EyeXFramework.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="Nefarius.ViGEm.Client, Version=1.21.256.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Nefarius.ViGEm.Client.1.21.256\lib\netstandard2.0\Nefarius.ViGEm.Client.dll</HintPath>
-    </Reference>
     <Reference Include="PPJoyWrapper">
       <HintPath>..\Lib\PPJoyWrapper\PPJoyWrapper.dll</HintPath>
     </Reference>
-    <Reference Include="SlimDX, Version=4.0.11.43, Culture=neutral, PublicKeyToken=b1b0c32fd1ffe4f9, processorArchitecture=x86">
-      <SpecificVersion>False</SpecificVersion>
+    <Reference Include="SlimDX">
       <HintPath>..\Lib\SlimDX\SlimDX.dll</HintPath>
     </Reference>
-    <Reference Include="System" />
-    <Reference Include="System.Core" />
     <Reference Include="System.Speech" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="Tobii.EyeX.Client.Net20">
@@ -72,144 +34,13 @@
       <Private>False</Private>
     </Reference>
     <Reference Include="vJoyInterfaceWrap">
-      <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Lib\vJoy\vJoyInterfaceWrap.dll</HintPath>
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="..\VersionInfo.cs">
-      <Link>VersionInfo.cs</Link>
-    </Compile>
-    <Compile Include="AhrsImuPlugin.cs" />
-    <Compile Include="AndroidPlugin.cs" />
-    <Compile Include="ApplePlugin.cs" />
-    <Compile Include="ComDevicePlugin.cs" />
-    <Compile Include="Ffb\DirectInputFfbChannel.cs" />
-    <Compile Include="Ffb\DirectInputFfbDevice.cs" />
-    <Compile Include="Ffb\DirectInputFfbMapper.cs" />
-    <Compile Include="Ffb\FfbCondition.cs" />
-    <Compile Include="Ffb\FfbControl.cs" />
-    <Compile Include="Ffb\FfbEffect.cs" />
-    <Compile Include="Ffb\FfbEffectType.cs" />
-    <Compile Include="Ffb\FfbEffectTypeExtensions.cs" />
-    <Compile Include="Ffb\FfbRumbleRenderer.cs" />
-    <Compile Include="Ffb\FfbSinkGlobal.cs" />
-    <Compile Include="Ffb\FfbSource.cs" />
-    <Compile Include="Ffb\FfbSourceGlobal.cs" />
-    <Compile Include="Ffb\FfbState.cs" />
-    <Compile Include="Ffb\IFfbSink.cs" />
-    <Compile Include="Ffb\IFfbSinkDevice.cs" />
-    <Compile Include="Ffb\IFfbSource.cs" />
-    <Compile Include="Ffb\RumbleFfbChannel.cs" />
-    <Compile Include="Ffb\RumbleFfbDevice.cs" />
-    <Compile Include="Ffb\VJoyFfbConverter.cs" />
-    <Compile Include="Ffb\VJoyFfbReader.cs" />
-    <Compile Include="Ffb\XBox360FfbGlobal.cs" />
-    <Compile Include="FreeImuPlugin.cs" />
-    <Compile Include="FreePieIOPlugin.cs" />
-    <Compile Include="FreeSpacePlugin.cs" />
-    <Compile Include="FreeTrackPlugin.cs" />
-    <Compile Include="Globals\GlobalIndexer.cs" />
-    <Compile Include="HydraPlugin.cs" />
-    <Compile Include="Hydra\EmulatedData.cs" />
-    <Compile Include="Hydra\HydraSpoof.cs" />
-    <Compile Include="Hydra\Sixense.cs" />
-    <Compile Include="JoystickPlugin.cs" />
-    <Compile Include="KeyboardPlugin.cs" />
-    <Compile Include="MemoryMapping\ArgumentExtension.cs" />
-    <Compile Include="MemoryMapping\DisconnectedFreepieData.cs" />
-    <Compile Include="MemoryMapping\MappedMemory.cs" />
-    <Compile Include="MemoryMapping\MarshalledMemory.cs" />
-    <Compile Include="MemoryMapping\MarshalledString.cs" />
-    <Compile Include="MemoryMapping\SharedMemoryWorker.cs" />
-    <Compile Include="MemoryMapping\TrackIRWorker.cs" />
-    <Compile Include="MemoryMapping\WorkerProcess.cs" />
-    <Compile Include="MidiPlugin.cs" />
-    <Compile Include="Midi\MidiStatus.cs" />
-    <Compile Include="Midi\DataGlobal.cs" />
-    <Compile Include="MouseKeyIO.cs" />
-    <Compile Include="MousePlugin.cs" />
-    <Compile Include="OculusPlugin.cs" />
-    <Compile Include="OculusVR\Api.cs" />
-    <Compile Include="OculusVR\OculusVr6Dof.cs" />
-    <Compile Include="PhysicalScreen.cs" />
-    <Compile Include="Plugin.cs" />
-    <Compile Include="PPJoyPlugin.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="SensorFusion\MahonyAHRS.cs" />
-    <Compile Include="SensorFusion\Quaternion.cs" />
-    <Compile Include="SpeechPlugin.cs" />
-    <Compile Include="Strategies\GetPressedStrategy.cs" />
-    <Compile Include="Strategies\SetPressedStrategy.cs" />
-    <Compile Include="TobiiEyeXPlugin.cs" />
-    <Compile Include="TrackIRPlugin.cs" />
-    <Compile Include="TrackIR\DllRegistrar.cs" />
-    <Compile Include="TrackIR\HeadPoseData.cs" />
-    <Compile Include="TrackIR\NativeDll.cs" />
-    <Compile Include="TrackIR\NPClientSpoof.cs" />
-    <Compile Include="TrackIR\TrackIRDll.cs" />
-    <Compile Include="TrackIR\TrackIRHeadposeData.cs" />
-    <Compile Include="VJoyPlugin.cs" />
-    <Compile Include="VuzixTrackerPlugin.cs" />
-    <Compile Include="WiimotePlugin.cs" />
-    <Compile Include="Wiimote\CapabilitiesGlobal.cs" />
-    <Compile Include="Wiimote\AccelerationGlobal.cs" />
-    <Compile Include="Wiimote\Calibratable.cs" />
-    <Compile Include="Wiimote\CircularBuffer.cs" />
-    <Compile Include="Wiimote\BalanceBoard.cs" />
-    <Compile Include="Wiimote\ClassicController.cs" />
-    <Compile Include="Wiimote\DolphiimoteBridge.cs" />
-    <Compile Include="Wiimote\DolphiimoteDLL.cs" />
-    <Compile Include="Wiimote\DolphiimoteWiimoteData.cs" />
-    <Compile Include="Wiimote\ExtensionGlobal.cs" />
-    <Compile Include="Wiimote\Guitar.cs" />
-    <Compile Include="Wiimote\IMotionPlusFuser.cs" />
-    <Compile Include="Wiimote\Integrator.cs" />
-    <Compile Include="Wiimote\IWiimoteBridge.cs" />
-    <Compile Include="Wiimote\IWiimoteData.cs" />
-    <Compile Include="Wiimote\MotionPlusGlobal.cs" />
-    <Compile Include="Wiimote\Nunchuck.cs" />
-    <Compile Include="Wiimote\SamplePeriodCounter.cs" />
-    <Compile Include="Wiimote\SequenceExtensions.cs" />
-    <Compile Include="Wiimote\StatusGlobal.cs" />
-    <Compile Include="Wiimote\Subscribable.cs" />
-    <Compile Include="Wiimote\TimedValue.cs" />
-    <Compile Include="Wiimote\TimeSeries.cs" />
-    <Compile Include="Wiimote\WiimoteButton.cs" />
-    <Compile Include="Wiimote\WiimoteCalibration.cs" />
-    <Compile Include="WindowPlugin.cs" />
-    <Compile Include="XBox360Plugin.cs" />
-    <Compile Include="Yei3SpacePlugin.cs" />
-    <Compile Include="Yei3Space\Api.cs" />
-    <Compile Include="Yei3Space\Enums.cs" />
-    <Compile Include="Yei3Space\TssComPort.cs" />
-    <Compile Include="Yei3Space\TssStreamPacket.cs" />
-    <Compile Include="ZeissPlugin.cs" />
-    <Compile Include="Zeiss\Api.cs" />
-    <Compile Include="Zeiss\Structs.cs" />
+    <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\FreePIE.Core.Contracts\FreePIE.Core.Contracts.csproj">
-      <Project>{58285BD6-810D-4BBD-8249-230C3B0AC76F}</Project>
-      <Name>FreePIE.Core.Contracts</Name>
-    </ProjectReference>
+    <ProjectReference Include="..\FreePIE.Core.Contracts\FreePIE.Core.Contracts.csproj" />
   </ItemGroup>
-  <ItemGroup />
-  <ItemGroup>
-    <None Include="packages.config" />
-    <None Include="Help\FreePIE.Core.Plugins.HydraPlugin.rtf" />
-    <None Include="Help\FreePIE.Core.Plugins.AndroidPlugin.rtf" />
-    <None Include="Help\FreePIE.Core.Plugins.PPJoyPlugin.rtf" />
-    <None Include="Help\FreePIE.Core.Plugins.FreeImuPlugin.rtf" />
-    <None Include="Help\FreePIE.Core.Plugins.AhrsImuPlugin.rtf" />
-    <None Include="Help\FreePIE.Core.Plugins.VJoyPlugin.rtf" />
-  </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
 </Project>

@@ -105,10 +105,9 @@ namespace FreePIE.Tests.Core.Plugins.Ffb
         }
 
         [TestMethod]
-        [ExpectedException(typeof(System.ArgumentException))]
         public void Periodic_requires_a_periodic_type()
         {
-            ffb.setPeriodic(FfbEffectType.Spring, 1, 100);
+            Assert.ThrowsExactly<System.ArgumentException>(() => ffb.setPeriodic(FfbEffectType.Spring, 1, 100));
         }
 
         private class FakeDevice : IFfbSinkDevice

@@ -10,7 +10,7 @@ using FreePIE.Core.Persistence.Paths;
 using FreePIE.Core.Plugins;
 using FreePIE.Tests.Test;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Rhino.Mocks;
+using NSubstitute;
 
 namespace FreePIE.Tests.Core
 {
@@ -20,17 +20,16 @@ namespace FreePIE.Tests.Core
         {
             var settings = new Settings();
             var settingsManager = Stub<ISettingsManager>();
-            settingsManager.Stub(x => x.Settings).Return(settings);
-            settingsManager.Stub(x => x.GetPluginSettings(Arg<IPlugin>.Is.Anything))
-                .Return(null)
-                .WhenCalled(invocation => invocation.ReturnValue = settings.PluginSettings.Single(ps => ps.PluginType == invocation.Arguments[0].GetType().FullName));
+            settingsManager.Settings.Returns(settings);
+            settingsManager.GetPluginSettings(Arg.Any<IPlugin>())
+                .Returns(call => settings.PluginSettings.Single(ps => ps.PluginType == call.Arg<IPlugin>().GetType().FullName));
 
             var path = typeof(TestBase).Assembly.Location;
             path = Path.GetDirectoryName(path);
-            WhenCalling<IPaths>(x => x.GetApplicationPath(Arg<string>.Is.Anything)).Return(path);
+            Stub<IPaths>().GetApplicationPath(Arg.Any<string>()).Returns(path);
 
             var dlls = Directory.GetFiles(path, "*plugins.dll");
-            WhenCalling<IFileSystem>(x => x.GetFiles(Arg<string>.Is.Anything, Arg<string>.Is.Anything)).Return(dlls);
+            Stub<IFileSystem>().GetFiles(Arg.Any<string>(), Arg.Any<string>()).Returns(dlls);
         }
     }
 

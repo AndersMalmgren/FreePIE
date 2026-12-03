@@ -7,7 +7,7 @@ using FreePIE.Core.ScriptEngine;
 using FreePIE.Core.ScriptEngine.Python;
 using FreePIE.Tests.Test;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Rhino.Mocks;
+using NSubstitute;
 
 namespace FreePIE.Tests.Core
 {
@@ -21,8 +21,8 @@ namespace FreePIE.Tests.Core
         public void Context()
         {
             pluginInvoker = Stub<IPluginInvoker>();
-            pluginInvoker.Stub(x => x.ListAllPluginTypes()).Return(new[] { typeof(MousePlugin), typeof(KeyboardPlugin) });
-            pluginInvoker.Stub(x => x.InvokeAndConfigurePlugins(null)).IgnoreArguments().Return(Enumerable.Empty<IPlugin>());
+            pluginInvoker.ListAllPluginTypes().Returns(new[] { typeof(MousePlugin), typeof(KeyboardPlugin) });
+            pluginInvoker.InvokeAndConfigurePlugins(Arg.Any<IEnumerable<Type>>()).Returns(Enumerable.Empty<IPlugin>());
 
             parser = Get<PythonScriptParser>();
         }
@@ -31,7 +31,7 @@ namespace FreePIE.Tests.Core
         {
             parser.InvokeAndConfigureAllScriptDependantPlugins(string.Join(Environment.NewLine, lines));
 
-            return (IEnumerable<Type>)pluginInvoker.GetArgumentsForCallsMadeOn(x => x.InvokeAndConfigurePlugins(null)).Single()[0];
+            return (IEnumerable<Type>)pluginInvoker.ReceivedCalls().Single(c => c.GetMethodInfo().Name == nameof(IPluginInvoker.InvokeAndConfigurePlugins)).GetArguments()[0];
         }
 
         [TestMethod]

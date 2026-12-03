@@ -1,0 +1,20 @@
+﻿<Project>
+  <Import Project="$(MSBuildThisFileDirectory)BuildTools\get_git_version.xml" Condition="'$(GenerateVersionInfo)' == 'true'" />
+
+  <!-- Written per project into obj, so projects that build in parallel never write the same file -->
+  <Target Name="WriteVersionInfo" BeforeTargets="CoreCompile" DependsOnTargets="GetGitVersion" Condition="'$(GenerateVersionInfo)' == 'true'">
+    <PropertyGroup>
+      <VersionInfoFile>$(IntermediateOutputPath)VersionInfo.cs</VersionInfoFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <VersionInfoLine Include="using System.Reflection%3B" />
+      <VersionInfoLine Include="[assembly: AssemblyVersion(&quot;$(Version)&quot;)]" />
+      <VersionInfoLine Include="[assembly: AssemblyFileVersion(&quot;$(Version)&quot;)]" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(VersionInfoFile)" Lines="@(VersionInfoLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(VersionInfoFile)" />
+      <FileWrites Include="$(VersionInfoFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

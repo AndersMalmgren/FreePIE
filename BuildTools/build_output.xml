@@ -7,19 +7,18 @@
     <Lib Condition="'$(Lib)' == ''">$(Root)\Lib</Lib>
     <AndroidApk Condition="'$(AndroidApk)' == ''">$(Lib)\Android\com.freepie.android.imu.apk</AndroidApk>
     <Help Condition="'$(Help)' == ''">$(Root)\FreePIE.Core.Plugins\Help</Help>
-    <!-- The pre/post build events copy into bin and regenerate VersionInfo.cs, this build does both itself -->
-    <ReleaseBuildProperties>Configuration=Release;PreBuildEvent=;PostBuildEvent=;SolutionDir=$(Root)\;OutDir=$(OutputTemp)\</ReleaseBuildProperties>
+    <ReleaseBuildProperties>Configuration=Release;SolutionDir=$(Root)\;OutDir=$(OutputTemp)\</ReleaseBuildProperties>
   </PropertyGroup>
 
-  <Import Project="write_VersionInfo.xml" />
-
-  <Target Name="BuildOutput" DependsOnTargets="Clean;WriteVersion;Build;CopyOutput;CopyPlugins;CopyPython;CopyHelp;CopyDependencies" />
+  <Target Name="BuildOutput" DependsOnTargets="Clean;Build;CopyOutput;CopyPlugins;CopyPython;CopyHelp;CopyDependencies" />
 
   <Target Name="Clean">
     <RemoveDir Directories="$(BuildDir);$(OutputTemp)" />
   </Target>
 
   <Target Name="Build">
+    <!-- A unique session id makes MSBuild evaluate the projects again after the restore -->
+    <MSBuild Projects="$(Root)\FreePIE.GUI\FreePIE.GUI.csproj" Targets="Restore" Properties="$(ReleaseBuildProperties);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
     <MSBuild Projects="$(Root)\FreePIE.GUI\FreePIE.GUI.csproj" Properties="$(ReleaseBuildProperties)" />
     <MSBuild Projects="$(Root)\FreePIE.Core.Plugins\FreePIE.Core.Plugins.csproj" Properties="$(ReleaseBuildProperties)" />
   </Target>

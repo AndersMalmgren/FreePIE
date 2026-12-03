@@ -14,7 +14,7 @@ using FreePIE.Core.ScriptEngine.Globals.ScriptHelpers;
 using FreePIE.Core.ScriptEngine.Python;
 using FreePIE.Tests.Test;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Rhino.Mocks;
+using NSubstitute;
 
 namespace FreePIE.Tests.Core
 {
@@ -73,12 +73,12 @@ namespace FreePIE.Tests.Core
         [TestInitialize]
         public void Context()
         {
-            var invoker = MockRepository.GenerateStub<IPluginInvoker>();
-            invoker.Stub(x => x.ListAllPluginTypes()).Return(new Type[0]);
-            invoker.Stub(x => x.ListAllGlobalEnumTypes()).Return(new[] { typeof(TestAxis) });
+            var invoker = Substitute.For<IPluginInvoker>();
+            invoker.ListAllPluginTypes().Returns(new Type[0]);
+            invoker.ListAllGlobalEnumTypes().Returns(new[] { typeof(TestAxis) });
 
-            var runtimeInfo = new RuntimeInfoProvider(invoker, new IGlobalProvider[] { new TestGlobalProvider() }, MockRepository.GenerateStub<IEventAggregator>());
-            var scriptInfo = new ScriptInfoProvider(runtimeInfo, new PythonRuntimeInfo(MockRepository.GenerateStub<IPaths>())) { AnalyzeInBackground = false };
+            var runtimeInfo = new RuntimeInfoProvider(invoker, new IGlobalProvider[] { new TestGlobalProvider() }, Substitute.For<IEventAggregator>());
+            var scriptInfo = new ScriptInfoProvider(runtimeInfo, new PythonRuntimeInfo(Substitute.For<IPaths>())) { AnalyzeInBackground = false };
 
             provider = new CodeCompletionProvider(new PythonScriptParser(invoker), scriptInfo);
         }
@@ -322,12 +322,12 @@ namespace FreePIE.Tests.Core
             var settings = new Settings();
             settings.AddNewCurve(Curve.Create("first", 0, 100, 3));
 
-            var settingsManager = MockRepository.GenerateStub<ISettingsManager>();
-            settingsManager.Stub(x => x.Settings).Return(settings);
+            var settingsManager = Substitute.For<ISettingsManager>();
+            settingsManager.Settings.Returns(settings);
 
-            var invoker = MockRepository.GenerateStub<IPluginInvoker>();
-            invoker.Stub(x => x.ListAllPluginTypes()).Return(new Type[0]);
-            invoker.Stub(x => x.ListAllGlobalEnumTypes()).Return(new Type[0]);
+            var invoker = Substitute.For<IPluginInvoker>();
+            invoker.ListAllPluginTypes().Returns(new Type[0]);
+            invoker.ListAllGlobalEnumTypes().Returns(new Type[0]);
 
             var eventAggregator = new EventAggregator();
             var runtimeInfo = new RuntimeInfoProvider(invoker, new IGlobalProvider[] { new CurveGlobalProvider(settingsManager) }, eventAggregator);
