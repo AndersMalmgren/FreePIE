@@ -180,8 +180,9 @@ namespace FreePIE.Core.Plugins.Wiimote
         {
             nativeDll = new NativeDll(path);
 
-            if (Marshal.SizeOf(typeof(DolphiimoteCallbacks)) != 24)
-                throw new InvalidOperationException("DolphiimoteCallbacks wrong size. Expected: 24, got:" + Marshal.SizeOf(typeof(DolphiimoteCallbacks)));
+            var callbacksSize = 6 * IntPtr.Size;
+            if (Marshal.SizeOf(typeof(DolphiimoteCallbacks)) != callbacksSize)
+                throw new InvalidOperationException("DolphiimoteCallbacks wrong size. Expected: " + callbacksSize + ", got:" + Marshal.SizeOf(typeof(DolphiimoteCallbacks)));
 
             if (Marshal.SizeOf(typeof(DolphiimoteData)) != 128)
                 throw new InvalidOperationException("DolphiimoteData wrong size. Expected: 128, got:"+ Marshal.SizeOf(typeof(DolphiimoteData)));

@@ -19,7 +19,7 @@ namespace FreePIE.GUI.Common.RichTextBox
             var link = e.OriginalSource as Hyperlink;
             if (link != null)
             {
-                Process.Start(link.NavigateUri.ToString());
+                Process.Start(new ProcessStartInfo(link.NavigateUri.ToString()) { UseShellExecute = true });
             }
         }
 

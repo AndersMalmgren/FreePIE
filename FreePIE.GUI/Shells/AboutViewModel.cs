@@ -52,7 +52,7 @@ namespace FreePIE.GUI.Shells
 
         public void GotoProjectPage()
         {
-            System.Diagnostics.Process.Start(ProjectPageUrl);
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ProjectPageUrl) { UseShellExecute = true });
         }
     }
 }

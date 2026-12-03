@@ -132,7 +132,7 @@ namespace FreePIE.Core.Plugins
         {
             string applicationDataSubPath = @"FreePIE\dolphiimote.log";
             var applicationDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), applicationDataSubPath);
-            var dolphiimoteLogPath = !Environment.CurrentDirectory.StartsWith(@"C:\Program Files (x86)\FreePIE") 
+            var dolphiimoteLogPath = !IsInProgramFiles(Environment.CurrentDirectory)
                 ? @"dolphiimote.log" : applicationDataPath;
             wiimoteBridge = new DolphiimoteBridge(logLevel, doLog ? dolphiimoteLogPath : null, CreateMotionplusFuser);
             globalUpdators = new Dictionary<uint, Action>();
@@ -142,6 +142,15 @@ namespace FreePIE.Core.Plugins
             updatedWiimotesCapabilities = new List<uint>();
             updatedWiimotesStatus = new List<uint>();
             return Enumerable.Range(0, 4).Select(i => new WiimoteGlobal(this, wiimoteBridge.GetData((uint)i), globalUpdators, globalUpdatorsCapabilities, globalUpdatorsStatus)).ToArray();
+        }
+
+        // An installed FreePIE can't write to its own folder
+        private static bool IsInProgramFiles(string path)
+        {
+            return new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }
+                .Select(Environment.GetFolderPath)
+                .Where(folder => !string.IsNullOrEmpty(folder))
+                .Any(folder => path.StartsWith(folder, StringComparison.OrdinalIgnoreCase));
         }
 
         public override bool GetProperty(int index, IPluginProperty property)
