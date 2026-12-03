@@ -22,6 +22,7 @@ namespace FreePIE.Tests.Core
         private BlockingCollection<int> pausedLines;
         private BlockingCollection<ScriptErrorEvent> errors;
         private Thread thread;
+        private Exception scriptException;
         private string script;
         private ScriptScope scope;
 
@@ -79,24 +80,31 @@ namespace FreePIE.Tests.Core
 
             thread = new Thread(() =>
             {
-                debugger.Attach(engine, script, 0);
                 try
                 {
-                    for (var i = 0; i < iterations; i++)
+                    debugger.Attach(engine, script, 0);
+                    try
                     {
-                        if (debugger.TraceChanged)
-                            debugger.UpdateTrace();
+                        for (var i = 0; i < iterations; i++)
+                        {
+                            if (debugger.TraceChanged)
+                                debugger.UpdateTrace();
 
-                        compiled.Execute(scope);
+                            compiled.Execute(scope);
+                        }
                     }
-                }
-                finally
-                {
-                    debugger.Detach();
-                }
+                    finally
+                    {
+                        debugger.Detach();
+                    }
 
-                // Tracing must be off for the thread when the debugger is detached
-                compiled.Execute(scope);
+                    // Tracing must be off for the thread when the debugger is detached
+                    compiled.Execute(scope);
+                }
+                catch (Exception e)
+                {
+                    scriptException = e;
+                }
             });
 
             thread.Start();
@@ -169,6 +177,26 @@ namespace FreePIE.Tests.Core
             WaitForScript();
 
             CollectionAssert.AreEqual(new[] { true, true, false }, Traced());
+        }
+
+        [TestMethod]
+        public void Script_with_a_while_loop_is_traced_without_breakpoints()
+        {
+            scope.SetVariable("traced", new IronPython.Runtime.List());
+            Run(2, TraceRecordingScript.Concat(new[] { "while False:", "    pass" }).ToArray());
+            WaitForScript();
+
+            CollectionAssert.AreEqual(new[] { true, true, false }, Traced());
+        }
+
+        [TestMethod]
+        public void While_in_comments_and_strings_does_not_turn_on_tracing()
+        {
+            scope.SetVariable("traced", new IronPython.Runtime.List());
+            Run(2, TraceRecordingScript.Concat(new[] { "# while True:", "text = 'while x: pass'" }).ToArray());
+            WaitForScript();
+
+            CollectionAssert.AreEqual(new[] { false, false, false }, Traced());
         }
 
         [TestMethod]
@@ -401,6 +429,39 @@ namespace FreePIE.Tests.Core
             WaitForScript();
 
             Assert.IsFalse(debugger.IsPaused);
+        }
+
+        [TestMethod]
+        public void Interrupt_ends_an_endless_loop()
+        {
+            Run(1,
+                "while True:",
+                "    pass");
+
+            debugger.Stop();
+            debugger.Interrupt();
+            WaitForScript();
+
+            StringAssert.Contains(scriptException.Message, "infinite loops");
+        }
+
+        [TestMethod]
+        public void Interrupt_ends_an_endless_loop_that_catches_all_exceptions()
+        {
+            Run(1,
+                "def f():",
+                "    while True:",
+                "        try:",
+                "            pass",
+                "        except:",
+                "            pass",
+                "f()");
+
+            debugger.Stop();
+            debugger.Interrupt();
+            WaitForScript();
+
+            StringAssert.Contains(scriptException.Message, "infinite loops");
         }
 
         [TestMethod]

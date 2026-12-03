@@ -80,6 +80,8 @@ namespace FreePIE.Core.ScriptEngine.Python
         private IEnumerable<IPlugin> usedPlugins;
         private InterlockableBool stopRequested;
         private const int LoopDelay = 1;
+        private const int ShutdownTime = 200;
+        private const int InterruptTime = 1000;
         private CountdownEvent pluginStopped;
         private int startingLine;
 
@@ -163,7 +165,7 @@ namespace FreePIE.Core.ScriptEngine.Python
                 if(ready)
                     RunLoop(script, scope);
 
-            }) {Name = "PythonEngine Worker"};
+            }) {Name = "PythonEngine Worker", IsBackground = true};
 
             thread.Start();
         }
@@ -184,18 +186,18 @@ namespace FreePIE.Core.ScriptEngine.Python
                         if (debugger.TraceChanged)
                             debugger.UpdateTrace();
 
-                        CatchThreadAbortedException(() => compiled.Execute(scope));
+                        compiled.Execute(scope);
                         scope.SetVariable("starting", false);
                         threadTimingFactory.Get().Wait();
                     }
+
+                    scope.SetVariable("stopping", true);
+                    compiled.Execute(scope);
                 }
                 finally
                 {
                     debugger.Detach();
                 }
-
-                scope.SetVariable("stopping", true);
-                CatchThreadAbortedException(() => compiled.Execute(scope));
             });
         }
 
@@ -214,18 +216,6 @@ namespace FreePIE.Core.ScriptEngine.Python
             pythonPaths.AddRange(additionalPaths);
            
             return pythonPaths;
-        }
-
-        private void CatchThreadAbortedException(Action func)
-        {
-            try
-            {
-                func();
-            } catch(ThreadAbortException)
-            {
-                Thread.ResetAbort();
-                throw new Exception("Had to forcibly shut down script - try removing infinite loops from the script");
-            }
         }
 
         private static IDictionary<string, object> CreateGlobals(IEnumerable<IPlugin> plugins, IEnumerable<IGlobalProvider> providers)
@@ -345,15 +335,14 @@ namespace FreePIE.Core.ScriptEngine.Python
 
             debugger.Stop();
 
-            const int maximumShutdownTime = 200;
+            if (!thread.Join(ShutdownTime))
+            {
+                debugger.Interrupt();
 
-            DateTime stopRequestedTime = DateTime.Now;
-
-            while((DateTime.Now - stopRequestedTime).TotalMilliseconds < maximumShutdownTime && thread.IsAlive)
-            { }
-
-            if(thread.IsAlive)
-                thread.Abort();
+                // Code that isn't traced, or that blocks in a call, can't be interrupted. The thread is a background thread so it doesn't keep FreePIE running
+                if (!thread.Join(InterruptTime))
+                    eventAggregator.Publish(new ScriptErrorEvent(ErrorLevel.Exception, "The script did not stop in time and is still running, restart FreePIE if it does not end", null));
+            }
 
             threadTimingFactory.Get().Dispose();
             usedPlugins.ForEach(p => StopPlugin(p, pluginStopped));

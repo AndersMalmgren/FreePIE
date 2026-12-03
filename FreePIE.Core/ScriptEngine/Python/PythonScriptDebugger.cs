@@ -15,6 +15,7 @@ using IronPython.Runtime.Operations;
 namespace FreePIE.Core.ScriptEngine.Python
 {
     // Python tracing is only enabled while there are breakpoints or a step is in progress, otherwise the script runs at full speed.
+    // Scripts with a while loop are always traced, the trace is the only way to end an endless loop since threads can't be aborted.
     // IronPython tracing is per thread, so the script thread turns it on and off between executions of the script.
     // While paused the script thread waits for actions, evaluations are done on the script thread
     public class PythonScriptDebugger : IScriptDebugger
@@ -45,6 +46,13 @@ namespace FreePIE.Core.ScriptEngine.Python
             public FunctionCode CompiledCondition { get; set; }
         }
 
+        private class ScriptInterruptedException : Exception
+        {
+            public ScriptInterruptedException() : base("Had to forcibly shut down script - try removing infinite loops from the script")
+            {
+            }
+        }
+
         private readonly IEventAggregator eventAggregator;
         private readonly object sync = new object();
         private readonly BlockingCollection<Action> pausedActions = new BlockingCollection<Action>();
@@ -57,11 +65,13 @@ namespace FreePIE.Core.ScriptEngine.Python
         private int? firstStatementLine;
         private TraceBackFrame moduleStartFrame;
         private bool tracing;
+        private bool interruptible;
 
         private volatile Dictionary<int, ActiveBreakpoint> breakpoints = new Dictionary<int, ActiveBreakpoint>();
         private volatile StepMode stepMode;
         private volatile bool traceChanged;
         private volatile bool stopped;
+        private volatile bool interrupted;
         private volatile bool paused;
         private int stepDepth;
         private TraceBackFrame pausedFrame;
@@ -89,6 +99,7 @@ namespace FreePIE.Core.ScriptEngine.Python
             engine = scriptEngine;
             script = executedScript;
             lineOffset = scriptLineOffset;
+            interruptible = WhileStatementFinder.Contains(executedScript);
             traceChanged = true;
         }
 
@@ -96,7 +107,7 @@ namespace FreePIE.Core.ScriptEngine.Python
         public void UpdateTrace()
         {
             traceChanged = false;
-            SetTracing(!stopped && (breakpoints.Count > 0 || stepMode != StepMode.None));
+            SetTracing(interruptible || (!stopped && (breakpoints.Count > 0 || stepMode != StepMode.None)));
         }
 
         // Must be called by the script thread before it ends, tracing that is left on slows down all scripts
@@ -173,6 +184,12 @@ namespace FreePIE.Core.ScriptEngine.Python
             }
         }
 
+        // Ends the script at the next traced line, only scripts with a while loop are traced when there are no breakpoints
+        public void Interrupt()
+        {
+            interrupted = true;
+        }
+
         private void Resume()
         {
             if (!paused)
@@ -184,9 +201,16 @@ namespace FreePIE.Core.ScriptEngine.Python
 
         private TracebackDelegate OnTrace(TraceBackFrame frame, string result, object payload)
         {
+            // Thrown again for every traced line, the script can catch it
+            if (interrupted)
+                throw new ScriptInterruptedException();
+
             // Code in imported modules is not traced
-            if (stopped || frame.f_code.co_filename != ScriptFileName)
+            if (frame.f_code.co_filename != ScriptFileName)
                 return null;
+
+            if (stopped)
+                return trace;
 
             if (result == "call" && frame.f_code.co_name == ModuleCodeName)
                 OnModuleStart(frame);
