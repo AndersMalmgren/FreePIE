@@ -2,7 +2,7 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 
   <PropertyGroup>
-    <MajorVersion>1.12</MajorVersion>
+    <MajorVersion>2.0</MajorVersion>
   </PropertyGroup>
 
   <Target Name="GetGitVersion">

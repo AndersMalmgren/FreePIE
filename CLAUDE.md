@@ -42,7 +42,7 @@ Add `--filter Name=<Name>` to run a single test. Everything is x64 (`PlatformTar
 
 All tests are expected to pass. Tests must not depend on hardware or drivers being installed.
 
-The version is `1.12.<git commit count>` from `BuildTools/get_git_version.xml`. Projects with `<GenerateVersionInfo>true</GenerateVersionInfo>` get it through a `VersionInfo.cs` that `Directory.Build.targets` writes into `obj`.
+The version is `2.0.<git commit count>` from `BuildTools/get_git_version.xml`. Projects with `<GenerateVersionInfo>true</GenerateVersionInfo>` get it through a `VersionInfo.cs` that `Directory.Build.targets` writes into `obj`.
 
 ## Working with the project files
 

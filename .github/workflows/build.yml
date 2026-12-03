@@ -3,16 +3,20 @@ name: Build
 on:
   push:
     branches: [master]
+    # A tag like v2.0-alpha1 publishes a pre-release, a tag without a dash a normal release
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
         with:
-          # The version is 1.12.<commit count>, a shallow clone would count one commit
+          # The version is 2.0.<commit count>, a shallow clone would count one commit
           fetch-depth: 0
 
       - uses: actions/setup-dotnet@v6
@@ -28,10 +32,24 @@ jobs:
       - name: Build installer
         run: dotnet build BuildTools/Installer/Bundle/FreePIE.Bundle.wixproj -c Release -v:minimal -nologo
 
+      - name: Name installers after the version
+        run: |
+          $version = (Get-Item FreePIE.GUI/bin/Release/FreePIE.exe).VersionInfo.FileVersion -replace '\.0$', ''
+          New-Item -ItemType Directory installers | Out-Null
+          Copy-Item BuildTools/Installer/Bundle/bin/Release/FreePIE.Setup.exe "installers/FreePIE-$version-Setup.exe"
+          Copy-Item BuildTools/Installer/Package/bin/Release/FreePIE.msi "installers/FreePIE-$version.msi"
+          "FREEPIE_VERSION=$version" >> $env:GITHUB_ENV
+
       - uses: actions/upload-artifact@v7
         with:
-          name: FreePIE-installer
-          path: |
-            BuildTools/Installer/Package/bin/Release/FreePIE.msi
-            BuildTools/Installer/Bundle/bin/Release/FreePIE.Setup.exe
+          name: FreePIE-${{ env.FREEPIE_VERSION }}
+          path: installers/*
           if-no-files-found: error
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $prerelease = if ('${{ github.ref_name }}'.Contains('-')) { '--prerelease' } else { '--latest' }
+          gh release create '${{ github.ref_name }}' (Get-ChildItem installers/*).FullName --title "FreePIE $env:FREEPIE_VERSION (${{ github.ref_name }})" --generate-notes $prerelease
