@@ -132,6 +132,7 @@
     <Compile Include="OculusPlugin.cs" />
     <Compile Include="OculusVR\Api.cs" />
     <Compile Include="OculusVR\OculusVr6Dof.cs" />
+    <Compile Include="PhysicalScreen.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="PPJoyPlugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
