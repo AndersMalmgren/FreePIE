@@ -20,6 +20,8 @@ namespace FreePIE.Core.Plugins.TrackIR
         private static extern void CopyMemory(IntPtr pDest, IntPtr pSrc, int length);
 
         internal const string NPClientName = @"NPClient.dll";
+        // The worker is 64-bit like FreePIE, TrackIR installs the 64-bit client next to the 32-bit one
+        private const string RealNPClientName = @"NPClient64.dll";
         private readonly MappedMemory<DisconnectedFreepieData> freepieData;
         private bool hasInjectedDll;
         private WorkerProcess<TrackIRWorker> trackIRWorker;
@@ -56,7 +58,7 @@ namespace FreePIE.Core.Plugins.TrackIR
                 return new WorkerProcess<TrackIRWorker>();
 
             freepieData.Write(x => x.TrackIRData, new TrackIRData { LastUpdatedTicks = DateTime.Now.Ticks });
-            var worker = new WorkerProcess<TrackIRWorker>(Path.Combine(realDllPath, NPClientName).Quote() + " " + Process.GetCurrentProcess().MainWindowHandle.ToInt64() + " " + doLog);
+            var worker = new WorkerProcess<TrackIRWorker>(Path.Combine(realDllPath, RealNPClientName).Quote() + " " + Process.GetCurrentProcess().MainWindowHandle.ToInt64() + " " + doLog);
             worker.Start();
             return worker;
         }

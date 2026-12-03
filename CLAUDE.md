@@ -6,7 +6,7 @@ Guidelines for Claude Code when working in the FreePIE repository.
 
 FreePIE (Programmable Input Emulator) bridges and emulates input devices. Users write IronPython scripts in a WPF editor; the scripts read from and write to device plugins (mouse, keyboard, joystick, vJoy, Wiimote, TrackIR, Android, ...).
 
-- .NET Framework 4.8, C# (no `LangVersion` set, so C# 7.3 is the ceiling)
+- .NET 10 (`net10.0-windows`), 64-bit only, C# with `LangVersion` pinned to 7.3 in `Directory.Build.props`
 - SDK-style `.csproj` files with `PackageReference`. Shared settings are in `Directory.Build.props` and `Directory.Build.targets`
 - IronPython 2.7.12 as the script engine, with its standard library from the `IronPython.StdLib` package in `pylib`, Microsoft.Extensions.DependencyInjection for DI, Caliburn.Micro (MVVM) + AvalonDock + AvalonEdit for the GUI
 - MSTest 4 + NSubstitute for tests
@@ -25,7 +25,7 @@ FreePIE (Programmable Input Emulator) bridges and emulates input devices. Users 
 | `FreePIE.WorkerHost` | Exe that runs a plugin worker (the TrackIR `NPClient` reader) in its own process. Copied next to the hosts' exe through a project reference, loads the plugins assembly from `plugins` |
 | `FreePIE.Tests.Core`, `FreePIE.Tests.Core.Plugins` | Unit tests |
 | `FreePIE.Tests.Test` | Test infrastructure (`TestBase` with a service collection + NSubstitute helpers) |
-| `Lib/` | Third-party binaries (SlimDX, vJoy, SDKs). Do not modify. |
+| `Lib/` | Third-party binaries (vJoy, SDKs, the patched `IronPython.dll`). Do not modify. |
 | `BuildTools/` | Installer/version build scripts (WiX, MSBuild) and `RuntimeFiles.targets`, the native DLLs, help and pylib copied next to the exe. |
 
 ## Build and test
@@ -38,7 +38,7 @@ dotnet build FreePIE.sln -c Debug -v:minimal -nologo
 dotnet test FreePIE.sln --no-build
 ```
 
-Add `--filter Name=<Name>` to run a single test. The assemblies are x86 (SlimDX, native SDKs); `PlatformTarget` is set in `Directory.Build.props` and the test host follows it.
+Add `--filter Name=<Name>` to run a single test. Everything is x64 (`PlatformTarget` in `Directory.Build.props`), and the test host follows it. Native DLLs that FreePIE loads must be 64-bit; plugins whose SDK only exists for 32-bit fail through `NativeSdk` in `FreePIE.Core.Plugins`.
 
 All tests are expected to pass. Tests must not depend on hardware or drivers being installed.
 
@@ -50,6 +50,7 @@ The version is `1.12.<git commit count>` from `BuildTools/get_git_version.xml`. 
 - Files the app needs at runtime that no project references (native DLLs, help, pylib) go in `BuildTools/RuntimeFiles.targets`.
 - New services must be registered in `ServiceBootstrapper` (Core) or the GUI `BootStrapper`. Nothing is resolved implicitly: concrete classes such as view models need their own registration too. The container is built with `ValidateOnBuild`, and `ServiceBootstrapperTests` catches missing registrations in Core.
 - New plugins go in `FreePIE.Core.Plugins`, inherit `Plugin`, are decorated with `[GlobalType(Type = typeof(XxxGlobal))]`, and get a help file in `Help/`.
+- Package dependencies of the plugins are copied to the `plugins` folder with a `deps.json` (`EnableDynamicLoading`), and `PluginInvoker` resolves them from there. They don't belong next to the exe.
 - Keep `FreePIE.Core.Contracts` backward compatible. Mark obsolete script-facing members with `[Deprecated(...)]` instead of removing them.
 - Don't add NuGet packages or upgrade framework/library versions without asking.
 
@@ -77,7 +78,7 @@ Follow the style of the surrounding code. When in doubt, copy what the nearest s
 - Script-facing global members follow the scripting API (often lowercase, e.g. `x`, `setPressed`), not C# conventions. Don't rename them.
 
 ### Language usage
-- Stay within C# 7.3 / .NET 4.8. No nullable reference types, records, `switch` expressions, file-scoped namespaces, etc.
+- Stay within C# 7.3 on .NET 10. No nullable reference types, records, `switch` expressions, file-scoped namespaces, etc.
 - Properties are mostly written as `get { return x; }`; expression-bodied members are rare. Follow the file you are in.
 - LINQ and method-group style (`.Select(Assembly.LoadFile)`, `.ForEach(SetPluginProperties)`) is common and preferred over manual loops when it reads well.
 - Constructor injection; use `Func<T>` factories for transient instances (see `MainMenuViewModel`). Register them with `AddFactory<T>()`, or `AddTypeFactory<T>()` for a `Func<Type, T>` that creates types only known at runtime (plugins, script helpers).

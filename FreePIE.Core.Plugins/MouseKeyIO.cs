@@ -61,16 +61,17 @@ namespace FreePIE.Core.Plugins {
          public ushort wParamH;
       }
 
+      // The union is aligned to the pointer in MOUSEINPUT, which puts it at offset 8 in 64-bit FreePIE
       [StructLayout(LayoutKind.Explicit)]
       public struct INPUT
       {
          [FieldOffset(0)]
          public int type;
-         [FieldOffset(4)]
+         [FieldOffset(8)]
          public MOUSEINPUT mi;
-         [FieldOffset(4)]
+         [FieldOffset(8)]
          public KEYBDINPUT ki;
-         [FieldOffset(4)]
+         [FieldOffset(8)]
          public HARDWAREINPUT hi;
       }
 
