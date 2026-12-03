@@ -36,7 +36,7 @@
             <h1 class="header"><a href="index.html">FreePIE</a></h1>
             <h2 class="header">Programmable Input Emulator</h2>
             <ul>
-                <li><a class="buttons download ga-track" target="_blank" href="https://github.com/AndersMalmgren/FreePIE/releases/download/1.12.759/FreePIE.1.12.759.0.msi">MSI v1.12.759.0</a></li>
+                <li><a class="buttons download ga-track" target="_blank" href="https://github.com/AndersMalmgren/FreePIE/releases/download/1.12.771/FreePIE.1.12.771.0.msi">MSI v1.12.771.0</a></li>
                 <li><a class="buttons github ga-track" target="_blank" href="https://github.com/AndersMalmgren/FreePIE">View On GitHub</a></li>
                 <li><a class="buttons samples" href="samples.html">Script examples</a></li>
             </ul>
@@ -76,7 +76,7 @@
     <li>Android<div class="icon read" title="Read"></div></li>
     <li>iPhone<div class="icon read" title="Read"></div></li>
     <li>ppJoy<div class="icon write" title="Write"></div></li>
-    <li>Xbox360<div class="icon read" title="Read"></div></li>
+    <li>Xbox360<div class="icon read" title="Read"></div><div class="icon write" title="Write"></div></li>
 </ul>
 <ul class="column">
     <li>Hillcrest Labs Freespace<div class="icon read" title="Read"></div></li>
@@ -94,6 +94,17 @@
 </ul>
 <h4>Version history</h4>
           
+<p>Changelog 1.12.771.0</p>
+<ul>
+    <li>Emulate Xbox 360 controllers through ViGEmBus in the xbox360 plugin (requires the ViGEmBus driver)</li>
+    <li>Force feedback bridging between vJoy, joystick and xbox360: forward force feedback from games to a physical device, or read and play effects from scripts</li>
+    <li>Conditional breakpoints with code completion for the condition</li>
+    <li>Absolute mouse position in physical pixels (<code>mouse.x</code> and <code>mouse.y</code>)</li>
+    <li>New HighResWaitableTimer thread timing strategy, high resolution with low CPU usage</li>
+    <li>Plugins referenced only in comments, strings or as part of longer names are no longer started</li>
+    <li>Fixed code completion in the breakpoint condition window</li>
+</ul>
+
 <p>Changelog 1.12.759.0</p>
 <ul>
     <li>Requires .NET Framework 4.8</li>
