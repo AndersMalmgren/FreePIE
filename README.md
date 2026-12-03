@@ -13,6 +13,33 @@ FreePIE is very similar to the popular utility GlovePIE, but encourages open dev
 
 FreePIE is licensed under GPLv2  
 
+Changelog 1.12.771.0
+* Emulate Xbox 360 controllers through ViGEmBus in the xbox360 plugin (requires the ViGEmBus driver)
+* Force feedback bridging between vJoy, joystick and xbox360: forward force feedback from games to a physical device, or read and play effects from scripts
+* Conditional breakpoints with code completion for the condition
+* Absolute mouse position in physical pixels (`mouse.x` and `mouse.y`)
+* New HighResWaitableTimer thread timing strategy, high resolution with low CPU usage
+* Plugins referenced only in comments, strings or as part of longer names are no longer started
+* Fixed code completion in the breakpoint condition window
+
+Changelog 1.12.759.0
+* Requires .NET Framework 4.8
+* Script debugger with breakpoints, stepping and value tooltips in the editor
+* Code completion based on the script AST, analyzed in the background while you type
+* Code completion shows documentation for plugin members
+* Create curves from Python with the new curve helper, including from a list of points
+* The curve editor can generate a Python script for a curve, curves can be saved without exiting FreePIE
+* Built-in FreePIE types can be imported into your own modules (call `import <plugin-name>` first, e.g. `import diagnostics`)
+* The current script directory is added to the Python path
+* Plugins can write warnings to the error window with `Console.Error.WriteLine`
+* The speech plugin lists the installed voices (`speech.voices`)
+* 64-bit version of freepie_io.dll
+* Script file path shown as tooltip
+* Fixed copy to clipboard throwing an error
+* Fixed the error window being cleared when the state of the active document changed
+* Fixed a crash on exit when the Hydra SDK was not fully initialized
+* Better logging of plugin load errors, and fixed logging of exceptions during startup
+
 Changelog 1.11.724.0
 * Added support for the Wii Balanceboard
 * System tray feature use /t to minimize to tray from command line
