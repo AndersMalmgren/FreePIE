@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <GenerateVersionInfo>true</GenerateVersionInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Loaded from the plugins folder at runtime, see Program -->
+    <ProjectReference Include="..\FreePIE.Core.Plugins\FreePIE.Core.Plugins.csproj" Private="false" />
+  </ItemGroup>
+</Project>

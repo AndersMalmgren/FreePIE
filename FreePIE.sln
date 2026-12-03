@@ -39,6 +39,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Buildtools", "Buildtools", 
 		BuildTools\write_VersionInfo.xml = BuildTools\write_VersionInfo.xml
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FreePIE.WorkerHost", "FreePIE.WorkerHost\FreePIE.WorkerHost.csproj", "{B979816C-1C76-479A-82D4-FB861A16E2E4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -81,6 +83,10 @@ Global
 		{8487DD8C-896C-4597-A377-5620DCA04C62}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8487DD8C-896C-4597-A377-5620DCA04C62}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8487DD8C-896C-4597-A377-5620DCA04C62}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B979816C-1C76-479A-82D4-FB861A16E2E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B979816C-1C76-479A-82D4-FB861A16E2E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B979816C-1C76-479A-82D4-FB861A16E2E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B979816C-1C76-479A-82D4-FB861A16E2E4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

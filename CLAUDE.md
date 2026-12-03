@@ -22,6 +22,7 @@ FreePIE (Programmable Input Emulator) bridges and emulates input devices. Users 
 | `FreePIE.GUI` | WPF app: `Shells/`, `Views/` (View + ViewModel pairs), `Events/`, `Result/` (Caliburn coroutines), `Bootstrap/` |
 | `FreePIE.GUI.CodeCompletion` | Completion popup control for AvalonEdit |
 | `FreePIE.Console` | Headless console host |
+| `FreePIE.WorkerHost` | Exe that runs a plugin worker (the TrackIR `NPClient` reader) in its own process. Copied next to the hosts' exe through a project reference, loads the plugins assembly from `plugins` |
 | `FreePIE.Tests.Core`, `FreePIE.Tests.Core.Plugins` | Unit tests |
 | `FreePIE.Tests.Test` | Test infrastructure (`TestBase` with a service collection + NSubstitute helpers) |
 | `Lib/` | Third-party binaries (SlimDX, vJoy, SDKs). Do not modify. |

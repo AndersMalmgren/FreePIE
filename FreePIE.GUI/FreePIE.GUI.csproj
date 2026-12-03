@@ -27,6 +27,7 @@
     <ProjectReference Include="..\FreePIE.Core\FreePIE.Core.csproj" />
     <ProjectReference Include="..\FreePIE.GUI.CodeCompletion\FreePIE.GUI.CodeCompletion.csproj" />
     <ProjectReference Include="..\FreePIE.Core.Plugins\FreePIE.Core.Plugins.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\FreePIE.WorkerHost\FreePIE.WorkerHost.csproj" ReferenceOutputAssembly="false" OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Resources\*.png" />
