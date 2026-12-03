@@ -36,7 +36,7 @@ namespace FreePIE.GUI.Shells
                 return AppDomain
                     .CurrentDomain
                     .GetAssemblies()
-                    .Where(a => !a.GlobalAssemblyCache && !a.IsDynamic)
+                    .Where(a => !a.IsDynamic && a.Location.StartsWith(AppContext.BaseDirectory, StringComparison.OrdinalIgnoreCase))
                     .GroupBy(a => a.FullName)
                     .Select(a => a.First())
                     .OrderBy(a => a.FullName)

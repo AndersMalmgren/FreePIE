@@ -521,5 +521,31 @@ namespace FreePIE.Tests.Core
             Assert.IsNull(Signature("x = filters.simple(a, 0.5)|"));
             Assert.IsNull(Signature("x = [filters.simple(a, 0.5), |"));
         }
+
+        [TestMethod]
+        public void Deprecated_globals_are_not_suggested()
+        {
+            var invoker = Substitute.For<IPluginInvoker>();
+            invoker.ListAllPluginTypes().Returns(new[] { typeof(OldDevicePlugin), typeof(TestJoystickPlugin) });
+            invoker.ListAllGlobalEnumTypes().Returns(new Type[0]);
+
+            var runtimeInfo = new RuntimeInfoProvider(invoker, new IGlobalProvider[0], Substitute.For<IEventAggregator>());
+            var names = runtimeInfo.AnalyzeExpression(new[] { new Token(TokenType.Identifier, string.Empty) }).Select(i => i.Name).ToList();
+
+            AssertContains(names, "testjoystick");
+            AssertDoesNotContain(names, "oldDevice");
+        }
+
+        [Global(Name = "oldDevice")]
+        [Deprecated]
+        private class OldDeviceGlobal
+        {
+            public double yaw { get; set; }
+        }
+
+        [GlobalType(Type = typeof(OldDeviceGlobal))]
+        private class OldDevicePlugin
+        {
+        }
     }
 }

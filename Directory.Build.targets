@@ -17,4 +17,13 @@
       <FileWrites Include="$(VersionInfoFile)" />
     </ItemGroup>
   </Target>
+
+  <!-- The IronPython package can't create Python classes on .NET 9 and later, Lib/IronPython has a patched build (see its README) -->
+  <Target Name="UsePatchedIronPython" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <PackageIronPython Include="@(RuntimeCopyLocalItems)" Condition="'%(Filename)%(Extension)' == 'IronPython.dll'" />
+      <RuntimeCopyLocalItems Remove="@(PackageIronPython)" />
+      <RuntimeCopyLocalItems Include="@(PackageIronPython->'$(MSBuildThisFileDirectory)Lib\IronPython\IronPython.dll')" />
+    </ItemGroup>
+  </Target>
 </Project>

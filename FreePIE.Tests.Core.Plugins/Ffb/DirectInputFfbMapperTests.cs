@@ -1,6 +1,6 @@
 ﻿using FreePIE.Core.Plugins.Ffb;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using SlimDX.DirectInput;
+using Vortice.DirectInput;
 
 namespace FreePIE.Tests.Core.Plugins.Ffb
 {
@@ -21,7 +21,7 @@ namespace FreePIE.Tests.Core.Plugins.Ffb
             parameters.GetAxes(out axes, out directions);
             Assert.IsTrue((parameters.Flags & EffectFlags.Polar) != 0);
             Assert.AreEqual(27000, directions[0]);
-            Assert.AreEqual(5000, parameters.Parameters.AsConstantForce().Magnitude);
+            Assert.AreEqual(5000, parameters.Parameters.As<ConstantForce>().Magnitude);
         }
 
         [TestMethod]
@@ -31,7 +31,7 @@ namespace FreePIE.Tests.Core.Plugins.Ffb
 
             var parameters = DirectInputFfbMapper.ToParameters(effect, OneAxis);
 
-            Assert.AreEqual(-5000, parameters.Parameters.AsConstantForce().Magnitude);
+            Assert.AreEqual(-5000, parameters.Parameters.As<ConstantForce>().Magnitude);
         }
 
         [TestMethod]
@@ -39,7 +39,7 @@ namespace FreePIE.Tests.Core.Plugins.Ffb
         {
             var effect = new FfbEffect { type = FfbEffectType.Sine, magnitude = 1, period = 50, phase = 0, direction = 270 };
 
-            var periodic = DirectInputFfbMapper.ToParameters(effect, OneAxis).Parameters.AsPeriodicForce();
+            var periodic = DirectInputFfbMapper.ToParameters(effect, OneAxis).Parameters.As<PeriodicForce>();
 
             Assert.AreEqual(10000, periodic.Magnitude);
             Assert.AreEqual(18000, periodic.Phase);
@@ -53,7 +53,7 @@ namespace FreePIE.Tests.Core.Plugins.Ffb
             effect.conditionX.positiveCoefficient = 1;
             effect.conditionY.positiveCoefficient = -0.5;
 
-            var conditions = DirectInputFfbMapper.ToParameters(effect, TwoAxes).Parameters.AsConditionSet().Conditions;
+            var conditions = DirectInputFfbMapper.ToParameters(effect, TwoAxes).Parameters.As<ConditionSet>().Conditions;
 
             Assert.AreEqual(2, conditions.Length);
             Assert.AreEqual(10000, conditions[0].PositiveCoefficient);
@@ -80,7 +80,7 @@ namespace FreePIE.Tests.Core.Plugins.Ffb
         {
             var effect = new FfbEffect { type = FfbEffectType.Rumble, largeMotor = 0.3, smallMotor = 0.8 };
 
-            var periodic = DirectInputFfbMapper.ToParameters(effect, OneAxis).Parameters.AsPeriodicForce();
+            var periodic = DirectInputFfbMapper.ToParameters(effect, OneAxis).Parameters.As<PeriodicForce>();
 
             Assert.AreEqual(EffectGuid.Sine, DirectInputFfbMapper.ToGuid(FfbEffectType.Rumble));
             Assert.AreEqual(8000, periodic.Magnitude);

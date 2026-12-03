@@ -10,6 +10,8 @@ namespace FreePIE.Core.Plugins
     [GlobalType(Type = typeof(OculusGlobal))]
     public class OculusPlugin : Plugin
     {
+        private const string SdkDll = "OVRFreePIE.dll";
+
         public override object CreateGlobal()
         {
             return new OculusGlobal(this);
@@ -32,6 +34,8 @@ namespace FreePIE.Core.Plugins
 
         public override Action Start()
         {
+            NativeSdk.EnsureAvailable(SdkDll, FriendlyName);
+
             if (!Api.Init())
                 throw new Exception("Oculus VR SDK failed to init");
 
@@ -40,7 +44,8 @@ namespace FreePIE.Core.Plugins
 
         public override void Stop()
         {
-            Api.Dispose();
+            if (NativeSdk.IsAvailable(SdkDll))
+                Api.Dispose();
         }
 
         public override void DoBeforeNextExecute()
@@ -61,7 +66,8 @@ namespace FreePIE.Core.Plugins
     }
 
     [Global(Name = "oculusVR")]
-    [Documentation("Head tracking from an Oculus Rift DK1 or DK2")]
+    [Documentation("Head tracking from an Oculus Rift DK1 or DK2, not supported in 64-bit FreePIE")]
+    [Deprecated]
     public class OculusGlobal : UpdateblePluginGlobal<OculusPlugin>
     {
         public OculusGlobal(OculusPlugin plugin) : base(plugin){}

@@ -38,12 +38,12 @@ namespace FreePIE.Core.Plugins.Ffb
 
         private static void OnPacket(IntPtr data, object userData)
         {
-            var deviceId = 0;
+            uint deviceId = 0;
             if (joystick.Ffb_h_DeviceID(data, ref deviceId) != Success)
                 return;
 
             FfbSource source;
-            if (!sources.TryGetValue((uint) deviceId, out source))
+            if (!sources.TryGetValue(deviceId, out source))
                 return;
 
             // An exception thrown here would unwind into the vJoy driver thread and take down the process
@@ -105,9 +105,9 @@ namespace FreePIE.Core.Plugins.Ffb
                         source.StartEffect(operation.EffectBlockIndex, VJoyFfbConverter.ToLoopCount(operation.LoopCount), operation.EffectOp == FFBOP.EFF_SOLO);
                     break;
                 case FFBPType.PT_BLKFRREP:
-                    var blockIndex = 0;
+                    uint blockIndex = 0;
                     if (joystick.Ffb_h_EBI(data, ref blockIndex) == Success)
-                        source.RemoveEffect(blockIndex);
+                        source.RemoveEffect((int) blockIndex);
                     break;
                 case FFBPType.PT_CTRLREP:
                     var control = default(FFB_CTRL);

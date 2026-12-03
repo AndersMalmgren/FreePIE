@@ -11,6 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <!-- The plugin tests load every plugin type, and these plugin dependencies are not copied by the plugins project -->
-    <None Include="..\Lib\Tobii\*.dll;..\Lib\Midi\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="..\Lib\Midi\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>

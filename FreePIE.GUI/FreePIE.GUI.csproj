@@ -19,8 +19,6 @@
     <PackageReference Include="Dirkster.AvalonDock.Themes.Expression" Version="5.1.0" />
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
     <PackageReference Include="Hardcodet.NotifyIcon.Wpf" Version="2.0.1" />
-    <!-- Only restored here so RuntimeFiles.targets can copy it next to the exe for the plugins -->
-    <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" ExcludeAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FreePIE.Core.Contracts\FreePIE.Core.Contracts.csproj" />

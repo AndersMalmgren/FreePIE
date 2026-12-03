@@ -11,11 +11,11 @@
   </ItemGroup>
   <Import Project="..\BuildTools\RuntimeFiles.targets" />
 
-  <!-- The plugins project builds into the GUI output folder -->
+  <!-- The plugins project builds into the GUI output folder. The deps.json and runtimes folder are needed to load the plugins' package dependencies -->
   <Target Name="CopyPlugins" AfterTargets="Build">
     <ItemGroup>
-      <FreePiePlugin Include="..\FreePIE.GUI\bin\$(Configuration)\plugins\*.dll" />
+      <FreePiePlugin Include="..\FreePIE.GUI\bin\$(Configuration)\plugins\**\*" />
     </ItemGroup>
-    <Copy SourceFiles="@(FreePiePlugin)" DestinationFolder="$(OutDir)plugins" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(FreePiePlugin)" DestinationFiles="@(FreePiePlugin->'$(OutDir)plugins\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

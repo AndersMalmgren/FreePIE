@@ -6,7 +6,7 @@ using FreePIE.Core.Contracts;
 using FreePIE.Core.Plugins.Ffb;
 using FreePIE.Core.Plugins.Globals;
 using FreePIE.Core.Plugins.Strategies;
-using SlimDX.DirectInput;
+using Vortice.DirectInput;
 
 namespace FreePIE.Core.Plugins
 {
@@ -17,14 +17,15 @@ namespace FreePIE.Core.Plugins
 
         public override object CreateGlobal()
         {
-            var directInput = new DirectInput();
+            var directInput = DInput.DirectInput8Create();
             var handle = Process.GetCurrentProcess().MainWindowHandle;
             devices = new List<Device>();
 
-            var diDevices = directInput.GetDevices(DeviceClass.GameController, DeviceEnumerationFlags.AttachedOnly);
+            var diDevices = directInput.GetDevices(DeviceClass.GameControl, DeviceEnumerationFlags.AttachedOnly);
             var creator = new Func<DeviceInstance, JoystickGlobal>(d =>
             {
-                var controller = new Joystick(directInput, d.InstanceGuid);
+                var controller = directInput.CreateDevice(d.InstanceGuid);
+                controller.SetDataFormat<RawJoystickState>();
                 controller.SetCooperativeLevel(handle, CooperativeLevel.Exclusive | CooperativeLevel.Background);
                 controller.Acquire();
 
@@ -59,13 +60,13 @@ namespace FreePIE.Core.Plugins
 
     public class Device : IDisposable
     {
-        private readonly Joystick joystick;
+        private readonly IDirectInputDevice8 joystick;
         private JoystickState state;
         private readonly GetPressedStrategy<int> getPressedStrategy;
         private DirectInputFfbDevice ffbDevice;
         private FfbSinkGlobal ffb;
 
-        public Device(Joystick joystick)
+        public Device(IDirectInputDevice8 joystick)
         {
             this.joystick = joystick;
             SetRange(-1000, 1000);
@@ -82,7 +83,7 @@ namespace FreePIE.Core.Plugins
 
         public JoystickState State
         {
-            get { return state ?? (state = joystick.GetCurrentState()); }
+            get { return state ?? (state = joystick.GetCurrentJoystickState()); }
         }
 
         public FfbSinkGlobal Ffb
@@ -110,11 +111,8 @@ namespace FreePIE.Core.Plugins
 
         public void SetRange(int lowerRange, int upperRange)
         {
-            foreach (DeviceObjectInstance deviceObject in joystick.GetObjects()) 
-            {
-                if ((deviceObject.ObjectType & ObjectDeviceType.Axis) != 0)
-                    joystick.GetObjectPropertiesById((int)deviceObject.ObjectType).SetRange(lowerRange, upperRange);
-            }
+            foreach (var deviceObject in joystick.GetObjects(DeviceObjectTypeFlags.Axis))
+                joystick.GetObjectPropertiesById(deviceObject.ObjectId).Range = new InputRange(lowerRange, upperRange);
         }
 
         public bool GetPressed(int button)
@@ -124,7 +122,7 @@ namespace FreePIE.Core.Plugins
 
         public bool GetDown(int button)
         {
-            return State.IsPressed(button);
+            return State.Buttons[button];
         }
     }
 
@@ -201,13 +199,13 @@ namespace FreePIE.Core.Plugins
         [Documentation("The slider axes")]
         public int[] sliders
         {
-            get { return State.GetSliders(); }
+            get { return State.Sliders; }
         }
 
         [Documentation("The point of view hats, the angle in hundredths of a degree clockwise from north or -1 when centered")]
         public int[] pov
         {
-            get { return State.GetPointOfViewControllers(); }
+            get { return State.PointOfViewControllers; }
         }
     }
 }

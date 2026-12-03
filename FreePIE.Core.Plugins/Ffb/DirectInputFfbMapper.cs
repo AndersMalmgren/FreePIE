@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Linq;
-using SlimDX.DirectInput;
+using Vortice.DirectInput;
 
 namespace FreePIE.Core.Plugins.Ffb
 {

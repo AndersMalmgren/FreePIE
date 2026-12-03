@@ -8,6 +8,8 @@ namespace FreePIE.Core.Plugins
     [GlobalType(Type = typeof(ZeissGlobal))]
     public class ZeissPlugin : Plugin
     {
+        private const string SdkDll = "Tracker.dll";
+
         private bool running;
         private bool newData;
 
@@ -18,6 +20,8 @@ namespace FreePIE.Core.Plugins
 
         public override Action Start()
         {
+            NativeSdk.EnsureAvailable(SdkDll, FriendlyName);
+
             int error;
             var result = Api.Init(out error);
             if (!result)
@@ -31,7 +35,8 @@ namespace FreePIE.Core.Plugins
         public override void Stop()
         {
             running = false;
-            Api.Release();
+            if (NativeSdk.IsAvailable(SdkDll))
+                Api.Release();
         }
 
         public override void DoBeforeNextExecute()
@@ -79,7 +84,8 @@ namespace FreePIE.Core.Plugins
     }
 
     [Global(Name = "cinemizer")]
-    [Documentation("Head tracking from Zeiss Cinemizer OLED video glasses with the head tracker")]
+    [Documentation("Head tracking from Zeiss Cinemizer OLED video glasses with the head tracker, not supported in 64-bit FreePIE")]
+    [Deprecated]
     public class ZeissGlobal : UpdateblePluginGlobal<ZeissPlugin>
     {
         public ZeissGlobal(ZeissPlugin plugin) : base(plugin){}

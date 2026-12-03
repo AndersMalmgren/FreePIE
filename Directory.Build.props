@@ -1,10 +1,13 @@
 ﻿<Project>
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
-    <PlatformTarget>x86</PlatformTarget>
-    <Prefer32Bit>false</Prefer32Bit>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- The code base is written for C# 7.3, keep it that way until a newer version is chosen on purpose -->
+    <LangVersion>7.3</LangVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <!-- Attributes come from Properties\AssemblyInfo.cs, the version from the VersionInfo.cs that Directory.Build.targets generates -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- FreePIE only runs on Windows. Without generated assembly info there is no SupportedOSPlatform attribute, so the analyzer would flag every Windows API -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
 </Project>

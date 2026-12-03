@@ -7,18 +7,10 @@
     <FreePieRuntimeFile Include="$(FreePieLib)TrackIR\NPClient.dll" />
     <FreePieRuntimeFile Include="$(FreePieLib)Wiimote\*.*" />
     <FreePieRuntimeFile Include="$(FreePieLib)PPJoyWrapper\*.*" />
-    <FreePieRuntimeFile Include="$(FreePieLib)SlimDX\*.*" />
-    <FreePieRuntimeFile Include="$(FreePieLib)piefreespace\*.dll" />
-    <FreePieRuntimeFile Include="$(FreePieLib)Sixense\*.dll" />
     <FreePieRuntimeFile Include="$(FreePieLib)FreeTrack\*.dll" />
-    <FreePieRuntimeFile Include="$(FreePieLib)Zeiss\*.dll" />
-    <FreePieRuntimeFile Include="$(FreePieLib)YEI3-Space\*.dll" />
     <FreePieRuntimeFile Include="$(FreePieLib)IO\Binaries\Release-DllMultiThreadRuntime\*.dll" />
-    <FreePieRuntimeFile Include="$(FreePieLib)OculusVR\Binaries\*.dll" />
     <FreePieRuntimeFile Include="$(FreePieLib)VJoy\*.dll" />
     <FreePieRuntimeFile Include="$(FreePieLib)Midi\*.dll" />
-    <FreePieRuntimeFile Include="$(FreePieLib)Tobii\*.dll" />
-    <FreePieRuntimeFile Include="$(NuGetPackageRoot)nefarius.vigem.client\1.21.256\lib\netstandard2.0\*.dll" Condition="'$(NuGetPackageRoot)' != ''" />
 
     <None Include="@(FreePieRuntimeFile)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)..\FreePIE.Core.Plugins\Help\*.rtf" Link="help\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />

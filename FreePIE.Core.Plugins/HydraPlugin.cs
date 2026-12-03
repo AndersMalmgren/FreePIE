@@ -81,6 +81,8 @@ namespace FreePIE.Core.Plugins
 
         private void InitHydraRead()
         {
+            NativeSdk.EnsureAvailable("sixense.dll", "Reading the Razer Hydra");
+
             if (Sixense.Init() == Sixense.SUCCESS)
             {
 

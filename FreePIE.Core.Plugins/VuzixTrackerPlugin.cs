@@ -47,6 +47,8 @@ namespace FreePIE.Core.Plugins {
    [GlobalType(Type = typeof(VuzixTrackerPluginGlobal))]
    public class VuzixTrackerPlugin : Plugin {
 
+      private const string SdkDll = "iWearDrv.dll";
+
       bool Sampled;
       int YawSample;
       int ContinuousYaw;
@@ -70,6 +72,8 @@ namespace FreePIE.Core.Plugins {
 
       //-----------------------------------------------------------------------
       public override Action Start() {
+         NativeSdk.EnsureAvailable(SdkDll, FriendlyName);
+
          // This method is called just before script starts
          int err = VuzixAPI.IWROpenTracker();
          if (err == 0) {
@@ -90,7 +94,8 @@ namespace FreePIE.Core.Plugins {
 
       //-----------------------------------------------------------------------
       public override void Stop() {
-         VuzixAPI.IWRCloseTracker();
+         if (NativeSdk.IsAvailable(SdkDll))
+            VuzixAPI.IWRCloseTracker();
       }
 
       //-----------------------------------------------------------------------
@@ -232,7 +237,8 @@ namespace FreePIE.Core.Plugins {
    //                          VuzixTrackerPluginGlobal
    //==========================================================================
     [Global(Name = "vuzix")]
-    [Documentation("Head tracking from Vuzix video eyewear")]
+    [Documentation("Head tracking from Vuzix video eyewear, not supported in 64-bit FreePIE")]
+    [Deprecated]
     public class VuzixTrackerPluginGlobal
     {
         private readonly VuzixTrackerPlugin vuzix;

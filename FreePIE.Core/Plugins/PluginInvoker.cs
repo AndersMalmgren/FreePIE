@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Loader;
 using FreePIE.Core.Common;
 using FreePIE.Core.Contracts;
 using FreePIE.Core.Model;
@@ -42,12 +43,19 @@ namespace FreePIE.Core.Plugins
                 .Where(dll => dll.EndsWith("dll", StringComparison.InvariantCultureIgnoreCase))
                 .ToList();
 
+            // Without a deps.json a resolver probes the whole folder and could pick the platform neutral stub of a package that other plugins need the Windows build of
+            var resolvers = dlls
+                .Where(dll => fileSystem.Exists(Path.ChangeExtension(dll, ".deps.json")))
+                .Select(dll => new AssemblyDependencyResolver(dll))
+                .ToList();
+            var folders = new[] { path, paths.GetApplicationPath(string.Empty) };
+            AssemblyLoadContext.Default.Resolving += (context, name) => ResolvePluginDependency(context, name, resolvers, folders);
 
             try
             {
-
                 pluginTypes = dlls
-                    .Select(Assembly.LoadFile)
+                    .Select(LoadPluginAssembly)
+                    .Where(a => a != null)
                     .SelectMany(a => a.GetTypes().Where(t => typeof(IPlugin).IsAssignableFrom(t) && t.IsClass && !t.IsAbstract)).ToList();
 
                 return pluginTypes;
@@ -57,6 +65,36 @@ namespace FreePIE.Core.Plugins
             {
                 throw new Exception($"{e.Message}: {string.Join(";", e.LoaderExceptions.Select(le => le.Message).Distinct())}");
             }
+        }
+
+        // Plugins are loaded by name into the default context so they share FreePIE.Core.Contracts and the other app assemblies with FreePIE
+        // Native DLLs and 32-bit assemblies, for example left in the folder by an older FreePIE, can't be loaded and hold no plugins
+        private static Assembly LoadPluginAssembly(string dll)
+        {
+            try
+            {
+                return AssemblyLoadContext.Default.LoadFromAssemblyName(AssemblyName.GetAssemblyName(dll));
+            }
+            catch (BadImageFormatException)
+            {
+                return null;
+            }
+            catch (FileLoadException)
+            {
+                return null;
+            }
+        }
+
+        // The deps.json of a plugin picks the Windows build of packages such as System.IO.Ports from its runtimes folder.
+        // SDK wrappers that are not copied to the plugins folder are copied next to the exe
+        private static Assembly ResolvePluginDependency(AssemblyLoadContext context, AssemblyName name, IEnumerable<AssemblyDependencyResolver> resolvers, IEnumerable<string> folders)
+        {
+            var path = resolvers
+                .Select(resolver => resolver.ResolveAssemblyToPath(name))
+                .Concat(folders.Select(folder => Path.Combine(folder, name.Name + ".dll")).Where(File.Exists))
+                .FirstOrDefault(p => p != null);
+
+            return path != null ? context.LoadFromAssemblyPath(path) : null;
         }
 
         public IEnumerable<IPlugin> InvokeAndConfigurePlugins(IEnumerable<Type> pluginTypes)

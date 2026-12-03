@@ -11,6 +11,8 @@ namespace FreePIE.Core.Plugins
     [GlobalType(Type = typeof(Yei3SpaceGlobal), IsIndexed = true)]
     public class Yei3SpacePlugin : Plugin
     {
+        private const string SdkDll = "ThreeSpace_API.dll";
+
         private int countSensors;
         private List<Yei3SpaceGlobalHolder> globals;
         private const int settingsDeviceCount = 5;
@@ -76,6 +78,8 @@ namespace FreePIE.Core.Plugins
 
         public override Action Start()
         {
+            NativeSdk.EnsureAvailable(SdkDll, FriendlyName);
+
             globals = new List<Yei3SpaceGlobalHolder>();
             countSensors = Api.GetComPorts();
             if (countSensors == 0)
@@ -86,6 +90,9 @@ namespace FreePIE.Core.Plugins
 
         public override void Stop()
         {
+            if (!NativeSdk.IsAvailable(SdkDll))
+                return;
+
             globals.ForEach(g => g.CloseDevice());
             Api.CloseDongles();
         }
@@ -167,7 +174,8 @@ namespace FreePIE.Core.Plugins
     }
 
     [Global(Name = "yei")]
-    [Documentation("Orientation from a YEI 3-Space sensor, index by device, yei[0] is the first sensor")]
+    [Documentation("Orientation from a YEI 3-Space sensor, index by device, yei[0] is the first sensor. Not supported in 64-bit FreePIE")]
+    [Deprecated]
     public class Yei3SpaceGlobal : UpdateblePluginGlobal<Yei3SpaceGlobalHolder>
     {
         public Yei3SpaceGlobal(Yei3SpaceGlobalHolder plugin)

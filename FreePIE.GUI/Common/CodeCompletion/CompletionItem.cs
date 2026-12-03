@@ -2,6 +2,7 @@ using System;
 using FreePIE.Core.Common;
 using FreePIE.Core.ScriptEngine.CodeCompletion;
 using FreePIE.GUI.CodeCompletion;
+using Range = FreePIE.Core.Common.Range;
 
 namespace FreePIE.GUI.Common.CodeCompletion
 {

@@ -45,6 +45,13 @@ namespace FreePIE.Core.ScriptEngine.Globals
             return GetMembers(pluginType, new List<MemberInfo>());
         }
 
+        public static Deprecated GetDeprecated(Type pluginType)
+        {
+            var globalType = GetAttribute<GlobalType>(pluginType);
+
+            return GetAttribute<Deprecated>(globalType != null ? globalType.Type : pluginType);
+        }
+
         private static IEnumerable<MemberInfo> GetMembers(Type type, List<MemberInfo> members)
         {
             if (type == typeof(object))

@@ -141,6 +141,9 @@ namespace FreePIE.Core.ScriptEngine.Python
 
                     var globals = CreateGlobals(usedPlugins, globalProviders);
 
+                    // Before the plugins start, a deprecated plugin may not start at all
+                    parser.ListDeprecatedWarnings(script, globals.Values).ForEach(eventAggregator.Publish);
+
                     Engine.Runtime.AddReferences(
                         usedPlugins.Select(x => x.GetType().Assembly)
                             .Concat(usedGlobalEnums.Select(t => t.Assembly))
@@ -238,8 +241,6 @@ namespace FreePIE.Core.ScriptEngine.Python
 
         private string PreProcessScript(string script, IEnumerable<Type> globalEnums, IDictionary<string, object> globals)
         {
-            parser.ListDeprecatedWarnings(script, globals.Values).ForEach(eventAggregator.Publish);
-
             script = parser.PrepareScript(script, globals.Values);
             return script.ImportTypes(globalEnums, out startingLine);
         }

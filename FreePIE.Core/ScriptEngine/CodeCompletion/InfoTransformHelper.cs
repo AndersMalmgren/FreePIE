@@ -18,7 +18,7 @@ namespace FreePIE.Core.ScriptEngine.CodeCompletion
         {
             var root = new Node<TokenInfo>();
 
-            root.AddChildren(invoker.ListAllPluginTypes().Select(type => type.ToTokenInfo()));
+            root.AddChildren(invoker.ListAllPluginTypes().Where(type => GlobalsInfo.GetDeprecated(type) == null).Select(type => type.ToTokenInfo()));
             root.AddChildren(invoker.ListAllGlobalEnumTypes().Select(type => type.ToTokenInfo()));
             root.AddChildren(providers.SelectMany(gp => gp.ListGlobals().Select(obj => obj.ToTokenInfo())));
 

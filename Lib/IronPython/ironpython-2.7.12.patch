@@ -1,0 +1,42 @@
+diff --git a/NuGet.config b/NuGet.config
+index a697dc8..fb73860 100644
+--- a/NuGet.config
++++ b/NuGet.config
+@@ -4,7 +4,6 @@
+     <add key="globalPackagesFolder" value="./packages" />
+   </config>
+   <packageSources>
+-    <add key="nuget.org" value="https://api.nuget.org/api/v3/index.json" />
+-    <add key="nunit.myget.org" value="https://www.myget.org/F/nunit/api/v3/index.json" />
++    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+   </packageSources>
+ </configuration>
+diff --git a/Src/IronPython/IronPython.csproj b/Src/IronPython/IronPython.csproj
+index f9749b9..3717465 100644
+--- a/Src/IronPython/IronPython.csproj
++++ b/Src/IronPython/IronPython.csproj
+@@ -8,7 +8,7 @@
+   </PropertyGroup>
+ 
+   <ItemGroup>
+-    <ProjectReference Include="..\DLR\Src\Microsoft.Dynamic\Microsoft.Dynamic.csproj" />
++    <PackageReference Include="DynamicLanguageRuntime" Version="1.3.1" />
+   </ItemGroup>
+ 
+   <ItemGroup>
+diff --git a/Src/IronPython/Runtime/Types/NewTypeMaker.cs b/Src/IronPython/Runtime/Types/NewTypeMaker.cs
+index b878a8e..a9f1d80 100644
+--- a/Src/IronPython/Runtime/Types/NewTypeMaker.cs
++++ b/Src/IronPython/Runtime/Types/NewTypeMaker.cs
+@@ -540,7 +540,10 @@ namespace IronPython.Runtime.Types {
+             ImplementInterface(typeof(ICustomTypeDescriptor));
+ 
+             foreach (MethodInfo m in typeof(ICustomTypeDescriptor).GetMethods()) {
+-                ImplementCTDOverride(m);
++                // .NET 9 added members with default implementations, CustomTypeDescHelpers has no helpers for them
++                if (m.IsAbstract) {
++                    ImplementCTDOverride(m);
++                }
+             }
+         }
+ 

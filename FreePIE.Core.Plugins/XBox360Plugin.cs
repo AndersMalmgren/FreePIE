@@ -8,7 +8,7 @@ using Nefarius.ViGEm.Client;
 using Nefarius.ViGEm.Client.Exceptions;
 using Nefarius.ViGEm.Client.Targets;
 using Nefarius.ViGEm.Client.Targets.Xbox360;
-using SlimDX.XInput;
+using Vortice.XInput;
 
 namespace FreePIE.Core.Plugins {
 
@@ -57,7 +57,7 @@ namespace FreePIE.Core.Plugins {
 
         private XBox360PluginGlobal CreateGlobal(int index)
         {
-            var global = new XBox360PluginGlobal((UserIndex) index, CreateVirtualController);
+            var global = new XBox360PluginGlobal((uint) index, CreateVirtualController);
             globals.Add(global);
 
             return global;
@@ -111,7 +111,7 @@ namespace FreePIE.Core.Plugins {
     public class XBox360PluginGlobal : IDisposable
     {
         private Gamepad pad;
-        private readonly Controller controller;
+        private readonly uint userIndex;
         private readonly Func<IXbox360Controller> createVirtualController;
         private readonly GetPressedStrategy<XBox360Button> getPressedStrategy;
         private readonly SetPressedStrategy<XBox360Button> setPressedStrategy;
@@ -123,9 +123,9 @@ namespace FreePIE.Core.Plugins {
         private RumbleFfbDevice rumbleDevice;
         private XBox360FfbGlobal ffbGlobal;
 
-        public XBox360PluginGlobal(UserIndex index, Func<IXbox360Controller> createVirtualController)
+        public XBox360PluginGlobal(uint userIndex, Func<IXbox360Controller> createVirtualController)
         {
-            controller = new Controller(index);
+            this.userIndex = userIndex;
             pad = new Gamepad();
             this.createVirtualController = createVirtualController;
             getPressedStrategy = new GetPressedStrategy<XBox360Button>(IsDown);
@@ -134,8 +134,9 @@ namespace FreePIE.Core.Plugins {
 
         internal void Update()
         {
-            if (controller.IsConnected)
-                pad = controller.GetState().Gamepad;
+            State state;
+            if (XInput.GetState(userIndex, out state))
+                pad = state.Gamepad;
 
             setPressedStrategy.Do();
             SubmitVirtualState();
@@ -162,14 +163,7 @@ namespace FreePIE.Core.Plugins {
 
         private void SetVibration(double large, double small)
         {
-            if (!controller.IsConnected)
-                return;
-
-            controller.SetVibration(new Vibration
-            {
-                LeftMotorSpeed = (ushort) Math.Round(large * ushort.MaxValue),
-                RightMotorSpeed = (ushort) Math.Round(small * ushort.MaxValue)
-            });
+            XInput.SetVibration(userIndex, (ushort) Math.Round(large * ushort.MaxValue), (ushort) Math.Round(small * ushort.MaxValue));
         }
 
         private FfbSource CreateFfbSource()
@@ -266,84 +260,84 @@ namespace FreePIE.Core.Plugins {
         [Documentation("True while A is down")]
         public bool a
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.A) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.A) != 0); }
             set { SetVirtualButton(XBox360Button.A, value); }
         }
 
         [Documentation("True while B is down")]
         public bool b
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.B) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.B) != 0); }
             set { SetVirtualButton(XBox360Button.B, value); }
         }
 
         [Documentation("True while X is down")]
         public bool x
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.X) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.X) != 0); }
             set { SetVirtualButton(XBox360Button.X, value); }
         }
 
         [Documentation("True while Y is down")]
         public bool y
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.Y) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.Y) != 0); }
             set { SetVirtualButton(XBox360Button.Y, value); }
         }
 
         [Documentation("True while the left shoulder button is down")]
         public bool leftShoulder
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.LeftShoulder) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.LeftShoulder) != 0); }
             set { SetVirtualButton(XBox360Button.LeftShoulder, value); }
         }
 
         [Documentation("True while the right shoulder button is down")]
         public bool rightShoulder
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.RightShoulder) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.RightShoulder) != 0); }
             set { SetVirtualButton(XBox360Button.RightShoulder, value); }
         }
 
         [Documentation("True while Start is down")]
         public bool start
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.Start) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.Start) != 0); }
             set { SetVirtualButton(XBox360Button.Start, value); }
         }
 
         [Documentation("True while Back is down")]
         public bool back
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.Back) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.Back) != 0); }
             set { SetVirtualButton(XBox360Button.Back, value); }
         }
 
         [Documentation("True while the d-pad is pressed up")]
         public bool up
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.DPadUp) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.DPadUp) != 0); }
             set { SetVirtualButton(XBox360Button.Up, value); }
         }
 
         [Documentation("True while the d-pad is pressed down")]
         public bool down
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.DPadDown) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.DPadDown) != 0); }
             set { SetVirtualButton(XBox360Button.Down, value); }
         }
 
         [Documentation("True while the d-pad is pressed left")]
         public bool left
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.DPadLeft) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.DPadLeft) != 0); }
             set { SetVirtualButton(XBox360Button.Left, value); }
         }
 
         [Documentation("True while the d-pad is pressed right")]
         public bool right
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.DPadRight) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.DPadRight) != 0); }
             set { SetVirtualButton(XBox360Button.Right, value); }
         }
 
@@ -364,14 +358,14 @@ namespace FreePIE.Core.Plugins {
         [Documentation("True while the left stick is pressed in")]
         public bool leftThumb
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.LeftThumb) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.LeftThumb) != 0); }
             set { SetVirtualButton(XBox360Button.LeftThumb, value); }
         }
 
         [Documentation("True while the right stick is pressed in")]
         public bool rightThumb
         {
-            get { return ((pad.Buttons & GamepadButtonFlags.RightThumb) != 0); }
+            get { return ((pad.Buttons & GamepadButtons.RightThumb) != 0); }
             set { SetVirtualButton(XBox360Button.RightThumb, value); }
         }
 

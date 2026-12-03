@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using SlimDX.DirectInput;
+using Vortice.DirectInput;
 
 namespace FreePIE.Core.Plugins.Ffb
 {
@@ -11,7 +11,7 @@ namespace FreePIE.Core.Plugins.Ffb
         private const EffectParameterFlags UpdatableParameters = EffectParameterFlags.All & ~EffectParameterFlags.Axes;
 
         private readonly DirectInputFfbDevice device;
-        private readonly Dictionary<int, Effect> effects;
+        private readonly Dictionary<int, IDirectInputEffect> effects;
         private readonly Dictionary<int, FfbEffectType> types;
         private readonly Dictionary<int, int> playing;
         private bool paused;
@@ -19,7 +19,7 @@ namespace FreePIE.Core.Plugins.Ffb
         public DirectInputFfbChannel(DirectInputFfbDevice device)
         {
             this.device = device;
-            effects = new Dictionary<int, Effect>();
+            effects = new Dictionary<int, IDirectInputEffect>();
             types = new Dictionary<int, FfbEffectType>();
             playing = new Dictionary<int, int>();
         }
@@ -35,7 +35,7 @@ namespace FreePIE.Core.Plugins.Ffb
 
             var parameters = DirectInputFfbMapper.ToParameters(effect, device.Axes);
 
-            Effect existing;
+            IDirectInputEffect existing;
             if (effects.TryGetValue(index, out existing) && types[index] == effect.type)
             {
                 existing.SetParameters(parameters, UpdatableParameters);
@@ -46,7 +46,7 @@ namespace FreePIE.Core.Plugins.Ffb
             var loopCount = wasPlaying ? playing[index] : 1;
             RemoveEffect(index);
 
-            effects[index] = new Effect(device.Joystick, guid.Value, parameters);
+            effects[index] = device.Joystick.CreateEffect(guid.Value, parameters);
             types[index] = effect.type;
 
             if (wasPlaying)
@@ -55,7 +55,7 @@ namespace FreePIE.Core.Plugins.Ffb
 
         public void StartEffect(int index, int loopCount, bool solo)
         {
-            Effect effect;
+            IDirectInputEffect effect;
             if (!effects.TryGetValue(index, out effect))
                 return;
 
@@ -74,14 +74,14 @@ namespace FreePIE.Core.Plugins.Ffb
         {
             playing.Remove(index);
 
-            Effect effect;
+            IDirectInputEffect effect;
             if (effects.TryGetValue(index, out effect))
                 effect.Stop();
         }
 
         public void RemoveEffect(int index)
         {
-            Effect effect;
+            IDirectInputEffect effect;
             if (!effects.TryGetValue(index, out effect))
                 return;
 

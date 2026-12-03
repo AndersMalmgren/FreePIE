@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using FreePIE.Core.Common;
 using FreePIE.Core.Contracts;
 using FreePIE.Core.Model.Events;
@@ -10,6 +11,7 @@ using FreePIE.Core.ScriptEngine.CodeCompletion;
 using FreePIE.Core.ScriptEngine.Globals;
 using FreePIE.Core.ScriptEngine.Globals.ScriptHelpers;
 using FreePIE.Core.ScriptEngine.Python.Ast;
+using Range = FreePIE.Core.Common.Range;
 
 namespace FreePIE.Core.ScriptEngine.Python
 {
@@ -120,8 +122,8 @@ namespace FreePIE.Core.ScriptEngine.Python
 
         public IEnumerable<ScriptErrorEvent> ListDeprecatedWarnings(string script, IEnumerable<object> globals)
         {
-            return globals
-                .SelectMany(g => g.GetType().GetMembers() 
+            var memberWarnings = globals
+                .SelectMany(g => g.GetType().GetMembers()
                     .Select(m => new { Atr = m.GetCustomAttributes(typeof(Deprecated), false).FirstOrDefault() as Deprecated, m.Name })
                     .Where(m => m.Atr != null)
                     .Select(m => new { m.Atr.ReplacedWith, Deprecated = string.Format("{0}.{1}", GlobalsInfo.GetGlobalName(g), m.Name) })
@@ -129,16 +131,33 @@ namespace FreePIE.Core.ScriptEngine.Python
                 .GroupBy(m => m.Deprecated)
                 .Select(m => new { Info = m.First(), IndexOf = script.IndexOf(m.Key, StringComparison.Ordinal)})
                 .Where(m => m.IndexOf >= 0)
-                .Select(m => new ScriptErrorEvent(ErrorLevel.Warning, string.Format("{0} marked as deprecated, use {1}", m.Info.Deprecated, m.Info.ReplacedWith), GetLineNumber(script, m.IndexOf)))
-                .ToList();
+                .Select(m => new ScriptErrorEvent(ErrorLevel.Warning, DeprecatedMessage(m.Info.Deprecated, m.Info.ReplacedWith), GetLineNumber(script, m.IndexOf)));
+
+            return ListDeprecatedGlobalWarnings(script).Concat(memberWarnings).ToList();
+        }
+
+        private IEnumerable<ScriptErrorEvent> ListDeprecatedGlobalWarnings(string script)
+        {
+            var names = NameReferenceFinder.Find(script);
+
+            return pluginInvoker.ListAllPluginTypes()
+                .Select(pt => new { Name = GlobalsInfo.GetGlobalName(pt), Atr = GlobalsInfo.GetDeprecated(pt) })
+                .Where(g => g.Atr != null && names.Contains(g.Name))
+                .Select(g => new ScriptErrorEvent(ErrorLevel.Warning, DeprecatedMessage(g.Name, g.Atr.ReplacedWith), GetLineNumber(script, Regex.Match(script, @"\b" + Regex.Escape(g.Name) + @"\b").Index)));
+        }
+
+        private static string DeprecatedMessage(string deprecated, string replacedWith)
+        {
+            return replacedWith != null
+                ? string.Format("{0} marked as deprecated, use {1}", deprecated, replacedWith)
+                : string.Format("{0} marked as deprecated", deprecated);
         }
 
         private int GetLineNumber(string script, int indexOf)
         {
             return script
                 .Substring(0, indexOf)
-                .Split(Environment.NewLine.ToArray())
-                .Count(s => s != string.Empty) + 1;
+                .Count(c => c == '\n') + 1;
         }
 
         private string FindAndInitMethodsThatNeedIndexer(string script, IEnumerable<object> globals)

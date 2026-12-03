@@ -1,33 +1,32 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using SlimDX.DirectInput;
+using Vortice.DirectInput;
 
 namespace FreePIE.Core.Plugins.Ffb
 {
     public class DirectInputFfbDevice : IFfbSinkDevice, IDisposable
     {
-        private readonly Joystick joystick;
+        private readonly IDirectInputDevice8 joystick;
         private readonly HashSet<Guid> supportedEffects;
         private readonly List<DirectInputFfbChannel> channels;
         private double gain;
         private bool actuatorsEnabled;
 
-        public DirectInputFfbDevice(Joystick joystick)
+        public DirectInputFfbDevice(IDirectInputDevice8 joystick)
         {
             this.joystick = joystick;
 
             if ((joystick.Capabilities.Flags & DeviceFlags.ForceFeedback) == 0)
-                throw new Exception(string.Format("{0} does not support force feedback", joystick.Information.InstanceName));
+                throw new Exception(string.Format("{0} does not support force feedback", joystick.DeviceInfo.InstanceName));
 
-            Axes = joystick.GetObjects()
-                .Where(o => (o.ObjectType & ObjectDeviceType.ForceFeedbackActuator) != 0)
+            Axes = joystick.GetObjects(DeviceObjectTypeFlags.ForceFeedbackActuator)
                 .Take(2)
-                .Select(o => (int) o.ObjectType)
+                .Select(o => (int) o.ObjectId)
                 .ToArray();
 
             if (Axes.Length == 0)
-                throw new Exception(string.Format("{0} has no force feedback axes", joystick.Information.InstanceName));
+                throw new Exception(string.Format("{0} has no force feedback axes", joystick.DeviceInfo.InstanceName));
 
             supportedEffects = new HashSet<Guid>(joystick.GetEffects().Select(e => e.Guid));
             channels = new List<DirectInputFfbChannel>();
@@ -41,7 +40,7 @@ namespace FreePIE.Core.Plugins.Ffb
             ApplyGain();
         }
 
-        public Joystick Joystick
+        public IDirectInputDevice8 Joystick
         {
             get { return joystick; }
         }
@@ -88,7 +87,7 @@ namespace FreePIE.Core.Plugins.Ffb
             }
         }
 
-        // SlimDX does not expose SendForceFeedbackCommand, disabled actuators are emulated with zero gain
+        // Disabled actuators are emulated with zero gain. SendForceFeedbackCommand would also work now, but it needs testing on real devices
         private void ApplyGain()
         {
             joystick.Properties.ForceFeedbackGain = actuatorsEnabled ? DirectInputFfbMapper.ToUnsigned(gain) : 0;

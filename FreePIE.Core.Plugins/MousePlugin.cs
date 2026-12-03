@@ -4,8 +4,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using FreePIE.Core.Contracts;
 using FreePIE.Core.Plugins.Strategies;
-using SlimDX.DirectInput;
-using SlimDX.RawInput;
+using Vortice.DirectInput;
 
 namespace FreePIE.Core.Plugins
 {
@@ -21,8 +20,8 @@ namespace FreePIE.Core.Plugins
         private int wheel;
         public const int WheelMax = 120;
 
-        private DirectInput directInputInstance = new DirectInput();
-        private Mouse mouseDevice;
+        private IDirectInput8 directInputInstance = DInput.DirectInput8Create();
+        private IDirectInputDevice8 mouseDevice;
         private MouseState currentMouseState;
         private bool leftPressed;
         private bool rightPressed;
@@ -39,11 +38,9 @@ namespace FreePIE.Core.Plugins
         {
             IntPtr handle = Process.GetCurrentProcess().MainWindowHandle;
 
-            mouseDevice = new Mouse(directInputInstance);
-            if (mouseDevice == null)
-                throw new Exception("Failed to create mouse device");
-
-            mouseDevice.SetCooperativeLevel(handle, CooperativeLevel.Background | CooperativeLevel.Nonexclusive);
+            mouseDevice = directInputInstance.CreateDevice(PredefinedDevice.SysMouse);
+            mouseDevice.SetDataFormat<RawMouseState>();
+            mouseDevice.SetCooperativeLevel(handle, CooperativeLevel.Background | CooperativeLevel.NonExclusive);
             mouseDevice.Properties.AxisMode = DeviceAxisMode.Relative;   // Get delta values
             mouseDevice.Acquire();
 
@@ -189,7 +186,7 @@ namespace FreePIE.Core.Plugins
             get
             {
                 if (currentMouseState == null)
-                    currentMouseState = mouseDevice.GetCurrentState();
+                    currentMouseState = mouseDevice.GetCurrentMouseState();
 
                 return currentMouseState;
             }
@@ -197,7 +194,7 @@ namespace FreePIE.Core.Plugins
 
         public bool IsButtonDown(int index)
         {
-            return CurrentMouseState.IsPressed(index);
+            return CurrentMouseState.Buttons[index];
         }
 
         public bool IsButtonPressed(int button)

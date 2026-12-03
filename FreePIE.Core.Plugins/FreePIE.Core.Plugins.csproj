@@ -3,6 +3,9 @@
     <GenerateVersionInfo>true</GenerateVersionInfo>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <OutputPath>..\FreePIE.GUI\bin\$(Configuration)\plugins\</OutputPath>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Copies the package dependencies and a deps.json to the plugins folder, PluginInvoker resolves them from there -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="CannedBytes">
@@ -17,21 +20,8 @@
       <HintPath>..\Lib\Midi\CannedBytes.Midi.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="EyeXFramework">
-      <HintPath>..\Lib\Tobii\EyeXFramework.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
     <Reference Include="PPJoyWrapper">
       <HintPath>..\Lib\PPJoyWrapper\PPJoyWrapper.dll</HintPath>
-    </Reference>
-    <Reference Include="SlimDX">
-      <HintPath>..\Lib\SlimDX\SlimDX.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Speech" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="Tobii.EyeX.Client.Net20">
-      <HintPath>..\Lib\Tobii\Tobii.EyeX.Client.Net20.dll</HintPath>
-      <Private>False</Private>
     </Reference>
     <Reference Include="vJoyInterfaceWrap">
       <HintPath>..\Lib\vJoy\vJoyInterfaceWrap.dll</HintPath>
@@ -39,6 +29,10 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.15" />
+    <PackageReference Include="System.Speech" Version="10.0.15" />
+    <PackageReference Include="Vortice.DirectInput" Version="3.8.3" />
+    <PackageReference Include="Vortice.XInput" Version="3.8.3" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\FreePIE.Core.Contracts\FreePIE.Core.Contracts.csproj" />

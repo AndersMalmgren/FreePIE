@@ -1,9 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <Reference Include="SlimDX">
-      <HintPath>..\Lib\SlimDX\SlimDX.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Windows.Forms" />
     <Reference Include="vJoyInterfaceWrap">
       <HintPath>..\Lib\vJoy\vJoyInterfaceWrap.dll</HintPath>
     </Reference>

@@ -92,6 +92,8 @@ namespace FreePIE.Core.Plugins {
    [GlobalType(Type = typeof(FreeSpacePluginGlobal))]
    public class FreeSpacePlugin : Plugin {
 
+      private const string SdkDll = "piefreespace.dll";
+
       Thread PollThread;
       Object PollThreadLock = new Object();
       bool Stopped;
@@ -114,6 +116,7 @@ namespace FreePIE.Core.Plugins {
 
       //-----------------------------------------------------------------------
       public override Action Start() {
+         NativeSdk.EnsureAvailable(SdkDll, FriendlyName);
 
          //PFS.EnableRawFeed(1);
          int err = PFS.Connect();
@@ -255,7 +258,8 @@ namespace FreePIE.Core.Plugins {
    //                          FreeSpacePluginGlobal
    //==========================================================================
    [Global(Name = "freespace")]
-   [Documentation("Orientation from a Hillcrest Labs Freespace motion controller")]
+   [Documentation("Orientation from a Hillcrest Labs Freespace motion controller, not supported in 64-bit FreePIE")]
+   [Deprecated]
    public class FreeSpacePluginGlobal {
       private readonly FreeSpacePlugin Device;
 

@@ -4,12 +4,12 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using FreePIE.Core.Contracts;
 using FreePIE.Core.Plugins.Strategies;
-using SlimDX.DirectInput;
+using Vortice.DirectInput;
 
 namespace FreePIE.Core.Plugins
 {
 
-    // SlimDX key-codes
+    // Values are the SlimDX key codes FreePIE used before, scripts may use the numbers. ScanCodeMap converts them to scan codes
     [GlobalEnum]
     [Documentation("Keyboard keys used by the keyboard global")]
     public enum Key
@@ -317,8 +317,8 @@ namespace FreePIE.Core.Plugins
         // Maps SlimDX key codes to dwFlag ExtendedKeyMap
         private HashSet<int> extendedKeyMap = new HashSet<int>() { 39, 44, 46, 48, 49, 50, 51, 70, 71, 76, 79, 80, 81, 82, 84, 85, 86, 100, 105, 108, 109, 110, 112, 113, 114, 116, 118, 119, 121, 125, 127, 128, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143 };
 
-        private DirectInput DirectInputInstance = new DirectInput();
-        private Keyboard KeyboardDevice;
+        private IDirectInput8 DirectInputInstance = DInput.DirectInput8Create();
+        private IDirectInputDevice8 KeyboardDevice;
         private KeyboardState KeyState = new KeyboardState();
         private bool[] MyKeyDown = new bool[150];
         private SetPressedStrategy setKeyPressedStrategy;
@@ -339,14 +339,12 @@ namespace FreePIE.Core.Plugins
 
             IntPtr handle = Process.GetCurrentProcess().MainWindowHandle;
 
-            KeyboardDevice = new Keyboard(DirectInputInstance);
-            if (KeyboardDevice == null)
-                throw new Exception("Failed to create keyboard device");
-
-            KeyboardDevice.SetCooperativeLevel(handle, CooperativeLevel.Background | CooperativeLevel.Nonexclusive);
+            KeyboardDevice = DirectInputInstance.CreateDevice(PredefinedDevice.SysKeyboard);
+            KeyboardDevice.SetDataFormat<RawKeyboardState>();
+            KeyboardDevice.SetCooperativeLevel(handle, CooperativeLevel.Background | CooperativeLevel.NonExclusive);
             KeyboardDevice.Acquire();
 
-            KeyboardDevice.GetCurrentState(ref KeyState);
+            KeyboardDevice.GetCurrentKeyboardState(ref KeyState);
 
             setKeyPressedStrategy = new SetPressedStrategy(KeyDown, KeyUp);
             getKeyPressedStrategy = new GetPressedStrategy<int>(IsKeyDown);
@@ -390,24 +388,27 @@ namespace FreePIE.Core.Plugins
 
         public override void DoBeforeNextExecute()
         {
-            KeyboardDevice.GetCurrentState(ref KeyState);
+            KeyboardDevice.GetCurrentKeyboardState(ref KeyState);
             setKeyPressedStrategy.Do();
         }
 
         public bool IsKeyDown(int keycode)
         {
             // Returns true if the key is currently being pressed
-            var key = (SlimDX.DirectInput.Key) keycode;
-            bool down = KeyState.IsPressed(key) || MyKeyDown[keycode];
+            bool down = KeyState.IsPressed(ToDirectInputKey(keycode)) || MyKeyDown[keycode];
             return down;
         }
 
         public bool IsKeyUp(int keycode)
         {
             // Returns true if the key is currently being pressed
-            var key = (SlimDX.DirectInput.Key) keycode;
-            bool up = KeyState.IsReleased(key) && !MyKeyDown[keycode];
+            bool up = !KeyState.IsPressed(ToDirectInputKey(keycode)) && !MyKeyDown[keycode];
             return up;
+        }
+
+        private Vortice.DirectInput.Key ToDirectInputKey(int keycode)
+        {
+            return (Vortice.DirectInput.Key) ScanCodeMap[keycode];
         }
 
         public bool WasKeyPressed(int key)
