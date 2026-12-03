@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using AvalonDock;
+using AvalonDock.Serializer.Xml;
 using Caliburn.Micro;
 using FreePIE.Core.Common;
 using FreePIE.Core.Persistence;
@@ -14,8 +16,6 @@ using FreePIE.GUI.Views.Main;
 using FreePIE.GUI.Views.Main.Menu;
 using FreePIE.GUI.Views.Plugin;
 using FreePIE.GUI.Views.Script;
-using Xceed.Wpf.AvalonDock;
-using Xceed.Wpf.AvalonDock.Layout.Serialization;
 using IEventAggregator = FreePIE.Core.Common.Events.IEventAggregator;
 using MessageBoxResult = System.Windows.MessageBoxResult;
 

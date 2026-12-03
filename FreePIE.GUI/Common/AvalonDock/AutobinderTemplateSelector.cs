@@ -7,9 +7,10 @@ namespace FreePIE.GUI.Common.AvalonDock
     {
         public DataTemplate Template { get; set; }
 
+        // AvalonDock also hands the selector the view it created for a model, that view is shown as it is
         public override DataTemplate SelectTemplate(object item, DependencyObject container)
         {
-            return Template;
+            return item is UIElement ? null : Template;
         }
     }
 

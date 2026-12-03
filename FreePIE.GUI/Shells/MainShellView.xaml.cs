@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel;
 using System.Reflection;
 using System.Windows;
+using AvalonDock;
 using FreePIE.GUI.Common.AvalonDock;
-using Xceed.Wpf.AvalonDock;
 
 namespace FreePIE.GUI.Shells
 {

@@ -1,4 +1,4 @@
-﻿using Xceed.Wpf.AvalonDock;
+﻿using AvalonDock;
 
 namespace FreePIE.GUI.Common.AvalonDock
 {

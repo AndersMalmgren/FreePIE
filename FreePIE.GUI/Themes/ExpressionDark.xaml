@@ -11,7 +11,7 @@
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   mc:Ignorable="d"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-  xmlns:Caliburn="clr-namespace:FreePIE.GUI.Common.Caliburn" xmlns:xcad="http://schemas.xceed.com/wpf/xaml/avalondock"
+  xmlns:Caliburn="clr-namespace:FreePIE.GUI.Common.Caliburn" xmlns:xcad="https://github.com/Dirkster99/AvalonDock"
     xmlns:avalonedit="http://icsharpcode.net/sharpdevelop/avalonedit">
 
     <BitmapImage x:Key="IconOpen" UriSource="../Resources/open-16.png" />
