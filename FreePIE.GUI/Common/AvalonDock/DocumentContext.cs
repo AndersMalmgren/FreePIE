@@ -8,7 +8,7 @@ namespace FreePIE.GUI.Common.AvalonDock
     {
         public static void Init()
         {
-            MessageBinder.SpecialValues.Add("$documentcontext", context =>
+            MessageBinder.SpecialValues["$documentcontext"] = context =>
                 {
                     LayoutDocument doc = null;
                     if (context.EventArgs is DocumentClosingEventArgs)
@@ -24,7 +24,7 @@ namespace FreePIE.GUI.Common.AvalonDock
                     }
 
                     return doc.Content;
-                });
+                };
         }
     }
 }

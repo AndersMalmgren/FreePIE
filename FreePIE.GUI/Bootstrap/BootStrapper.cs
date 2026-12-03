@@ -48,6 +48,7 @@ namespace FreePIE.GUI.Bootstrap
             ConfigurePanels(collection);
             serviceProvider = ServiceBootstrapper.Build(collection);
 
+            TreatMissingGuardsAsAvailable();
             SetupCustomMessageBindings();
         }
 
@@ -87,10 +88,10 @@ namespace FreePIE.GUI.Bootstrap
                 .GetEnumerator());
         }
 
-        private void OnSettingsLoaded()
+        private async void OnSettingsLoaded()
         {
-            DisplayRootViewFor<TrayIconViewModel>();
-            DisplayRootViewFor<MainShellViewModel>();
+            await DisplayRootViewForAsync<TrayIconViewModel>();
+            await DisplayRootViewForAsync<MainShellViewModel>();
         }
 
         protected override object GetInstance(Type service, string key)
@@ -108,10 +109,25 @@ namespace FreePIE.GUI.Bootstrap
             serviceProvider.GetRequiredService<ILog>().Error(e.ExceptionObject as Exception);
         }
 
+        // ActionMessageCommand turns on EnforceGuardsDuringInvocation, and Caliburn.Micro 5.0.258 then throws for actions
+        // without a guard. Other versions treat a missing guard as always available. Only set when the method is found,
+        // ApplyAvailabilityEffect reads the method name whenever there is a guard
+        private static void TreatMissingGuardsAsAvailable()
+        {
+            var prepareContext = ActionMessage.PrepareContext;
+            ActionMessage.PrepareContext = context =>
+            {
+                prepareContext(context);
+
+                if (context.Method != null && context.CanExecute == null)
+                    context.CanExecute = () => true;
+            };
+        }
+
         private void SetupCustomMessageBindings()
         {
             DocumentContext.Init();
-            MessageBinder.SpecialValues.Add("$orignalsourcecontext", context =>
+            MessageBinder.SpecialValues["$orignalsourcecontext"] = context =>
             {
                 var args = context.EventArgs as RoutedEventArgs;
                 if (args == null)
@@ -126,7 +142,7 @@ namespace FreePIE.GUI.Bootstrap
                 }
 
                 return fe.DataContext;
-            });            
+            };
         }
     }
 }

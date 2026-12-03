@@ -21,13 +21,14 @@ namespace FreePIE.GUI.Result
            return this;
         }
 
-        public override void Execute(CoroutineExecutionContext context)
+        // The result completes when the dialog is closed, so the next result in the coroutine can read the model
+        public override async void Execute(CoroutineExecutionContext context)
         {
             if(configure != null)
                 configure(model);
 
-            windowManager.ShowDialog(model);
-            
+            await windowManager.ShowDialogAsync(model);
+
             base.Execute(context);
         }
 

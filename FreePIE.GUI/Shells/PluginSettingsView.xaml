@@ -1,7 +1,7 @@
 ﻿<Window x:Class="FreePIE.GUI.Shells.PluginSettingsView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PluginSettingsView" Background="{DynamicResource WindowBackgroundBrush}" SizeToContent="WidthAndHeight"
+        Title="{Binding DisplayName}" Background="{DynamicResource WindowBackgroundBrush}" SizeToContent="WidthAndHeight"
         Icon="{StaticResource IconSettings}">
     <Grid>
         <Grid.RowDefinitions>

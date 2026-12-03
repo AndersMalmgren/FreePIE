@@ -1,5 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using Caliburn.Micro;
 using FreePIE.GUI.Result;
 
@@ -14,9 +15,11 @@ namespace FreePIE.GUI.Shells
         
         public IResultFactory Result { get; private set; }
 
-        public override void CanClose(Action<bool> callback)
+        public override Task<bool> CanCloseAsync(CancellationToken cancellationToken = default(CancellationToken))
         {
-            Coroutine.BeginExecute(CanClose().GetEnumerator(), null, (s, e) => callback(!e.WasCancelled));
+            var canClose = new TaskCompletionSource<bool>();
+            Coroutine.BeginExecute(CanClose().GetEnumerator(), null, (s, e) => canClose.SetResult(!e.WasCancelled));
+            return canClose.Task;
         }
 
         protected virtual IEnumerable<IResult> CanClose()
