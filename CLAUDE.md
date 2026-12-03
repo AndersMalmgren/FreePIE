@@ -8,7 +8,7 @@ FreePIE (Programmable Input Emulator) bridges and emulates input devices. Users 
 
 - .NET Framework 4.8, C# (no `LangVersion` set, so C# 7.3 is the ceiling)
 - SDK-style `.csproj` files with `PackageReference`. Shared settings are in `Directory.Build.props` and `Directory.Build.targets`
-- IronPython 2.7.5 as the script engine, Microsoft.Extensions.DependencyInjection for DI, Caliburn.Micro (MVVM) + AvalonDock + AvalonEdit for the GUI
+- IronPython 2.7.12 as the script engine, with its standard library from the `IronPython.StdLib` package in `pylib`, Microsoft.Extensions.DependencyInjection for DI, Caliburn.Micro (MVVM) + AvalonDock + AvalonEdit for the GUI
 - MSTest 4 + NSubstitute for tests
 - License: GPLv2
 
@@ -24,7 +24,7 @@ FreePIE (Programmable Input Emulator) bridges and emulates input devices. Users 
 | `FreePIE.Console` | Headless console host |
 | `FreePIE.Tests.Core`, `FreePIE.Tests.Core.Plugins` | Unit tests |
 | `FreePIE.Tests.Test` | Test infrastructure (`TestBase` with a service collection + NSubstitute helpers) |
-| `Lib/` | Third-party binaries (IronPython, SlimDX, vJoy, SDKs). Do not modify. |
+| `Lib/` | Third-party binaries (SlimDX, vJoy, SDKs). Do not modify. |
 | `BuildTools/` | Installer/version build scripts (WiX, MSBuild) and `RuntimeFiles.targets`, the native DLLs, help and pylib copied next to the exe. |
 
 ## Build and test

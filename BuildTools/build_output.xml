@@ -10,7 +10,7 @@
     <ReleaseBuildProperties>Configuration=Release;SolutionDir=$(Root)\;OutDir=$(OutputTemp)\</ReleaseBuildProperties>
   </PropertyGroup>
 
-  <Target Name="BuildOutput" DependsOnTargets="Clean;Build;CopyOutput;CopyPlugins;CopyPython;CopyHelp;CopyDependencies" />
+  <Target Name="BuildOutput" DependsOnTargets="Clean;Build;CopyOutput;CopyPlugins;CopyHelp;CopyDependencies" />
 
   <Target Name="Clean">
     <RemoveDir Directories="$(BuildDir);$(OutputTemp)" />
@@ -32,13 +32,6 @@
 
   <Target Name="CopyPlugins">
     <Copy SourceFiles="$(OutputTemp)\FreePIE.Core.Plugins.dll" DestinationFolder="$(BuildDir)\plugins" />
-  </Target>
-
-  <Target Name="CopyPython">
-    <ItemGroup>
-      <PythonFiles Include="$(Lib)\IronPython\pylib\**\*.*" />
-    </ItemGroup>
-    <Copy SourceFiles="@(PythonFiles)" DestinationFiles="@(PythonFiles->'$(BuildDir)\pylib\%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
 
   <Target Name="CopyHelp">

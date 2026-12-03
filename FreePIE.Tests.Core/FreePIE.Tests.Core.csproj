@@ -1,13 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <Reference Include="IronPython">
-      <HintPath>..\Lib\IronPython\IronPython.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Scripting">
-      <HintPath>..\Lib\IronPython\Microsoft.Scripting.dll</HintPath>
-    </Reference>
-  </ItemGroup>
-  <ItemGroup>
     <PackageReference Include="MSTest" Version="4.5.3" />
     <PackageReference Include="NSubstitute" Version="6.2.0" />
   </ItemGroup>

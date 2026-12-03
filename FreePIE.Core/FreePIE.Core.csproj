@@ -3,21 +3,12 @@
     <GenerateVersionInfo>true</GenerateVersionInfo>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="IronPython">
-      <HintPath>..\Lib\IronPython\IronPython.dll</HintPath>
-    </Reference>
-    <Reference Include="IronPython.Modules">
-      <HintPath>..\Lib\IronPython\IronPython.Modules.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Dynamic">
-      <HintPath>..\Lib\IronPython\Microsoft.Dynamic.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Scripting">
-      <HintPath>..\Lib\IronPython\Microsoft.Scripting.dll</HintPath>
-    </Reference>
     <Reference Include="System.Runtime.Serialization" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="IronPython" Version="2.7.12" />
+    <!-- Only restored: RuntimeFiles.targets copies its Lib folder to pylib next to the exe -->
+    <PackageReference Include="IronPython.StdLib" Version="2.7.12" ExcludeAssets="all" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
   </ItemGroup>
   <ItemGroup>

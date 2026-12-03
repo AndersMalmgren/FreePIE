@@ -22,6 +22,6 @@
 
     <None Include="@(FreePieRuntimeFile)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
     <None Include="$(MSBuildThisFileDirectory)..\FreePIE.Core.Plugins\Help\*.rtf" Link="help\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
-    <None Include="$(FreePieLib)IronPython\pylib\**\*" Link="pylib\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <None Include="$(NuGetPackageRoot)ironpython.stdlib\2.7.12\contentFiles\any\any\Lib\**\*" Condition="'$(NuGetPackageRoot)' != ''" Link="pylib\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>
