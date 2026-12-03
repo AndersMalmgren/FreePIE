@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- The bundle downloads the runtimes that are missing. A new version needs its URL, size and SHA-512 hash, the .NET ones are in its releases.json -->
+<?define DotNetVersion = "10.0.15" ?>
+<?define VCRedistVersion = "14.44.35211" ?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
+     xmlns:netfx="http://wixtoolset.org/schemas/v4/wxs/netfx"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Bundle Name="FreePIE" Manufacturer="FreePIE" Version="$(Version)" UpgradeCode="{11B61389-F041-4E48-9E19-836924D8AF95}" IconSourceFile="$(Icon)">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="rtfLicense" LicenseFile="$(LicenseRtf)" ShowVersion="yes" />
+    </BootstrapperApplication>
+
+    <Variable Name="InstallFolder" Type="formatted" Value="[ProgramFiles64Folder]FreePIE" bal:Overridable="yes" />
+
+    <netfx:DotNetCoreSearch Variable="DotNetDesktopVersion" RuntimeType="desktop" Platform="x64" MajorVersion="10" />
+    <util:RegistrySearch Variable="VCRedistX64Version" Root="HKLM" Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" Value="Version" Bitness="always64" />
+    <util:RegistrySearch Variable="VCRedistX86Version" Root="HKLM" Key="SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x86" Value="Version" Bitness="always32" />
+    <!-- The old runtimes install their DLLs in the system folders, SystemFolder is the 32-bit one -->
+    <util:FileSearch Variable="VCRedist2010X86" Path="[SystemFolder]msvcr100.dll" Result="exists" />
+    <util:FileSearch Variable="VCRedist2012X86" Path="[SystemFolder]msvcr110.dll" Result="exists" />
+    <util:FileSearch Variable="VCRedist2012X64" Path="[System64Folder]msvcr110.dll" Result="exists" />
+
+    <Chain>
+      <ExePackage Id="DotNetDesktopRuntime" DetectCondition="DotNetDesktopVersion &gt;= v$(DotNetVersion)" Permanent="yes" InstallArguments="/install /quiet /norestart">
+        <ExePackagePayload Name="windowsdesktop-runtime-$(DotNetVersion)-win-x64.exe" ProductName="Microsoft Windows Desktop Runtime - $(DotNetVersion) (x64)" Description="Microsoft Windows Desktop Runtime - $(DotNetVersion) (x64)" Version="$(DotNetVersion)"
+                           DownloadUrl="https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/$(DotNetVersion)/windowsdesktop-runtime-$(DotNetVersion)-win-x64.exe"
+                           Hash="f838960962172f1a769c49fa600e6f60f56f8d08a28e3cb878890ffc2e3a7a2e1b65697588e23efa767b8b8e8523ec01f55e875120507dde16d9a0869102dab3" Size="60066584" />
+      </ExePackage>
+
+      <!-- FreePIE needs the x64 runtime for DolphiiMote. The x86 one is for freepie_io.dll in 32-bit apps -->
+      <ExePackage Id="VCRedistX64" DetectCondition="VCRedistX64Version &gt;= v$(VCRedistVersion)" Permanent="yes" InstallArguments="/install /quiet /norestart">
+        <ExitCode Value="1638" Behavior="success" />
+        <ExePackagePayload Name="VC_redist.x64.exe" ProductName="Microsoft Visual C++ 2015-2022 Redistributable (x64)" Description="Microsoft Visual C++ 2015-2022 Redistributable (x64)" Version="$(VCRedistVersion)"
+                           DownloadUrl="https://download.visualstudio.microsoft.com/download/pr/e9604e21-4b79-4096-a4b3-1b63d4b55b4d/CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B/VC_redist.x64.exe"
+                           Hash="e131b93acde5ffc76c19eb0784183a1e94dfa9fe06111a7830eae3ad8583895575dd4dca66aa70efddb243c95735a0105efcd3042b4b5ca445d3d8e8c39d957e" Size="25635768" />
+      </ExePackage>
+      <ExePackage Id="VCRedistX86" DetectCondition="VCRedistX86Version &gt;= v$(VCRedistVersion)" Permanent="yes" InstallArguments="/install /quiet /norestart">
+        <ExitCode Value="1638" Behavior="success" />
+        <ExePackagePayload Name="VC_redist.x86.exe" ProductName="Microsoft Visual C++ 2015-2022 Redistributable (x86)" Description="Microsoft Visual C++ 2015-2022 Redistributable (x86)" Version="$(VCRedistVersion)"
+                           DownloadUrl="https://download.visualstudio.microsoft.com/download/pr/e9604e21-4b79-4096-a4b3-1b63d4b55b4d/0C09F2611660441084CE0DF425C51C11E147E6447963C3690F97E0B25C55ED64/VC_redist.x86.exe"
+                           Hash="d0a609f6b2f05939ab82aa5fde1bb0595206653a2ab2ce859a750f71596c4491a8074bb825484e365a4fbcdb820d5de0346e7209ea22214b090b4fe853098dce" Size="13953392" />
+      </ExePackage>
+
+      <!-- 32-bit games load NPClient.dll (VC++ 2010) and sixense_fake.dll (VC++ 2012) from the FreePIE folder, 64-bit games sixense_fake_x64.dll -->
+      <ExePackage Id="VCRedist2010X86" DetectCondition="VCRedist2010X86" Permanent="yes" InstallArguments="/q /norestart">
+        <ExePackagePayload Name="vcredist2010_x86.exe" ProductName="Microsoft Visual C++ 2010 x86 Redistributable" Description="Microsoft Visual C++ 2010 x86 Redistributable" Version="10.0.40219.325"
+                           DownloadUrl="https://download.microsoft.com/download/1/6/5/165255E7-1014-4D0A-B094-B6A430A6BFFC/vcredist_x86.exe"
+                           Hash="243564043b0b5607f7a36bb5e64e434c5ad1a927706792dac6f56a2dbe790856a1f4e40b823fbf241d1a2a919e1be5bc8d7710ad99d154343da5ae2d4c87208b" Size="8993744" />
+      </ExePackage>
+      <ExePackage Id="VCRedist2012X86" DetectCondition="VCRedist2012X86" Permanent="yes" InstallArguments="/install /quiet /norestart">
+        <ExePackagePayload Name="vcredist2012_x86.exe" ProductName="Microsoft Visual C++ 2012 Redistributable (x86)" Description="Microsoft Visual C++ 2012 Redistributable (x86)" Version="11.0.61030.0"
+                           DownloadUrl="https://download.microsoft.com/download/1/6/B/16B06F60-3B20-4FF2-B699-5E9B7962F9AE/VSU_4/vcredist_x86.exe"
+                           Hash="60220a7c9de72796bd0d6d44e2b82dbdd9c850cc611e505b7dc0213f745ff1f160b2d826eaf62fd6e07c1a31786a71d83dc6e94389690fd59b895e85aba7444b" Size="6554576" />
+      </ExePackage>
+      <ExePackage Id="VCRedist2012X64" DetectCondition="VCRedist2012X64" Permanent="yes" InstallArguments="/install /quiet /norestart">
+        <ExePackagePayload Name="vcredist2012_x64.exe" ProductName="Microsoft Visual C++ 2012 Redistributable (x64)" Description="Microsoft Visual C++ 2012 Redistributable (x64)" Version="11.0.61030.0"
+                           DownloadUrl="https://download.microsoft.com/download/1/6/B/16B06F60-3B20-4FF2-B699-5E9B7962F9AE/VSU_4/vcredist_x64.exe"
+                           Hash="6c2f4eeb38705c2dafc4d75d8de0036a0aed197f83e9cb261d255fe26e4391f24b0b156e9019c739dd99057041c2bb80f9ab80f56869bc1e01f0469a76f24f75" Size="7186992" />
+      </ExePackage>
+
+      <MsiPackage SourceFile="$(FreePIE.Package.TargetPath)">
+        <MsiProperty Name="INSTALLFOLDER" Value="[InstallFolder]" />
+      </MsiPackage>
+    </Chain>
+  </Bundle>
+</Wix>

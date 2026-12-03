@@ -1,5 +1,5 @@
 ﻿<Project>
-  <!-- Files the app loads at runtime that no project references: native DLLs, plugin dependencies, help and the Python library -->
+  <!-- Files that no project references: native DLLs, DLLs that games and other apps load from the install folder, help and the Python library -->
   <PropertyGroup>
     <FreePieLib>$(MSBuildThisFileDirectory)..\Lib\</FreePieLib>
   </PropertyGroup>
@@ -9,6 +9,8 @@
     <FreePieRuntimeFile Include="$(FreePieLib)PPJoyWrapper\*.*" />
     <FreePieRuntimeFile Include="$(FreePieLib)FreeTrack\*.dll" />
     <FreePieRuntimeFile Include="$(FreePieLib)IO\Binaries\Release-DllMultiThreadRuntime\*.dll" />
+    <FreePieRuntimeFile Include="$(FreePieLib)IO\Binaries\Release-DllMultiThreadRuntime-x64\*.dll" />
+    <FreePieRuntimeFile Include="$(FreePieLib)Sixense\Emulation\Binary\*.dll" />
     <FreePieRuntimeFile Include="$(FreePieLib)VJoy\*.dll" />
     <FreePieRuntimeFile Include="$(FreePieLib)Midi\*.dll" />
 

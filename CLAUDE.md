@@ -26,7 +26,7 @@ FreePIE (Programmable Input Emulator) bridges and emulates input devices. Users 
 | `FreePIE.Tests.Core`, `FreePIE.Tests.Core.Plugins` | Unit tests |
 | `FreePIE.Tests.Test` | Test infrastructure (`TestBase` with a service collection + NSubstitute helpers) |
 | `Lib/` | Third-party binaries (vJoy, SDKs, the patched `IronPython.dll`). Do not modify. |
-| `BuildTools/` | Installer/version build scripts (WiX, MSBuild) and `RuntimeFiles.targets`, the native DLLs, help and pylib copied next to the exe. |
+| `BuildTools/` | `Installer/` (WiX v6 MSI, and the Burn bundle `FreePIE.Setup.exe` that downloads missing .NET and VC++ runtimes; `build_installer.bat` builds both), the version script, and `RuntimeFiles.targets`, the native DLLs, help and pylib copied next to the exe. |
 
 ## Build and test
 

@@ -1,0 +1,18 @@
+﻿<Project Sdk="WixToolset.Sdk/6.0.2">
+  <PropertyGroup>
+    <OutputName>FreePIE</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <!-- Build FreePIE.sln in Release first, the installer takes everything in its output folder -->
+    <FreePieOutput Condition="'$(FreePieOutput)' == ''">$(MSBuildThisFileDirectory)..\..\..\FreePIE.GUI\bin\Release\</FreePieOutput>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="6.0.2" />
+  </ItemGroup>
+
+  <Target Name="SetPackageVariables" BeforeTargets="CoreCompile">
+    <Error Text="'$(FreePieOutput)FreePIE.exe' does not exist, build FreePIE.sln in Release first." Condition="!Exists('$(FreePieOutput)FreePIE.exe')" />
+    <PropertyGroup>
+      <DefineConstants>$(DefineConstants);OutputDir=$([System.IO.Path]::GetFullPath('$(FreePieOutput)'));AndroidApk=$(Root)Lib\Android\com.freepie.android.imu.apk</DefineConstants>
+    </PropertyGroup>
+  </Target>
+</Project>

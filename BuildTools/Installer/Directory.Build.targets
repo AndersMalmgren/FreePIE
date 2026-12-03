@@ -1,0 +1,14 @@
+﻿<Project>
+  <!-- Replaces the root Directory.Build.targets, the installer projects don't need its C# targets -->
+  <PropertyGroup>
+    <Root>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))\</Root>
+  </PropertyGroup>
+
+  <Import Project="..\get_git_version.xml" />
+
+  <Target Name="SetInstallerVariables" BeforeTargets="CoreCompile" DependsOnTargets="GetGitVersion">
+    <PropertyGroup>
+      <DefineConstants>$(DefineConstants);Version=$(Version);LicenseRtf=$(Root)BuildTools\License.rtf;Icon=$(Root)FreePIE.GUI\free-pie.ico</DefineConstants>
+    </PropertyGroup>
+  </Target>
+</Project>

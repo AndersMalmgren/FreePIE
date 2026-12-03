@@ -1,16 +1,16 @@
 @echo off
 setlocal
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
-set VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe
-for /f "usebackq delims=" %%i in (`"%VSWHERE%" -latest -prerelease -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe`) do set MSBUILD=%%i
-if not defined MSBUILD (
-    echo MSBuild not found, install Visual Studio 2022 or Build Tools for Visual Studio 2022.
-    goto end
-)
+rem The installer takes everything in the Release output, remove what earlier builds left there
+if exist FreePIE.GUI\bin\Release rmdir /s /q FreePIE.GUI\bin\Release
 
-"%MSBUILD%" build_output.xml -nologo -v:minimal || goto end
-"%MSBUILD%" build_installer.xml -nologo -v:minimal || goto end
+dotnet build FreePIE.sln -c Release -v:minimal -nologo || goto end
+dotnet build BuildTools\Installer\Bundle\FreePIE.Bundle.wixproj -c Release -v:minimal -nologo || goto end
+
+echo.
+echo MSI:   %CD%\BuildTools\Installer\Package\bin\Release\FreePIE.msi
+echo Setup: %CD%\BuildTools\Installer\Bundle\bin\Release\FreePIE.Setup.exe
 
 :end
 pause
