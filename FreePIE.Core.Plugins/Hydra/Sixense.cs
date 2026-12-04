@@ -49,6 +49,9 @@ namespace FreePIE.Core.Plugins.Hydra
             public float roll;
         }
 
+        // The 64-bit build of the Sixense SDK has its own name, sixense.dll is the 32-bit one
+        public const string Dll = "sixense_x64.dll";
+
         public const int SUCCESS = 0;
         public const int FAILURE = 1;
 
@@ -61,27 +64,27 @@ namespace FreePIE.Core.Plugins.Hydra
         public const int BUTTON_START = (0x01 << 0);
 
 
-        [DllImport("sixense.dll", SetLastError = false, EntryPoint = "sixenseInit",
+        [DllImport(Dll, SetLastError = false, EntryPoint = "sixenseInit",
             CallingConvention = CallingConvention.Cdecl)]
         public static extern int Init();
 
-        [DllImport("sixense.dll", SetLastError = false, EntryPoint = "sixenseExit",
+        [DllImport(Dll, SetLastError = false, EntryPoint = "sixenseExit",
             CallingConvention = CallingConvention.Cdecl)]
         public static extern int Exit();
 
-        [DllImport("sixense.dll", SetLastError = false, EntryPoint = "sixenseIsBaseConnected",
+        [DllImport(Dll, SetLastError = false, EntryPoint = "sixenseIsBaseConnected",
             CallingConvention = CallingConvention.Cdecl)]
         public static extern int IsBaseConnected(int base_num);
 
-        [DllImport("sixense.dll", SetLastError = false, EntryPoint = "sixenseSetActiveBase",
+        [DllImport(Dll, SetLastError = false, EntryPoint = "sixenseSetActiveBase",
             CallingConvention = CallingConvention.Cdecl)]
         public static extern int SetActiveBase(int base_num);
 
-        [DllImport("sixense.dll", SetLastError = false, EntryPoint = "sixenseGetNewestData",
+        [DllImport(Dll, SetLastError = false, EntryPoint = "sixenseGetNewestData",
             CallingConvention = CallingConvention.Cdecl)]
         public static extern int GetNewestData(int which, out ControllerData data);
 
-        [DllImport("sixense.dll", SetLastError = false, EntryPoint = "sixenseAutoEnableHemisphereTracking",
+        [DllImport(Dll, SetLastError = false, EntryPoint = "sixenseAutoEnableHemisphereTracking",
             CallingConvention = CallingConvention.Cdecl)]
         public static extern int AutoEnableHemisphereTracking(int which_controller);
     }
