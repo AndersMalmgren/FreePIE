@@ -370,9 +370,10 @@ namespace FreePIE.GUI.Views.Main.Menu
             }
         }
 
+        // Shutting down the application doesn't wait for the shell's CanClose, which saves the layout and dirty scripts
         public IEnumerable<IResult> Close()
         {
-            yield return resultFactory.CloseApp();
+            yield return resultFactory.Close();
         }
 
         public IEnumerable<IResult> ShowCurveSettingsMenu()
