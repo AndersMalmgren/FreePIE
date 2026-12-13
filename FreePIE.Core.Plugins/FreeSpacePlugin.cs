@@ -102,11 +102,11 @@ namespace FreePIE.Core.Plugins {
       float ContinuousYaw;
       float PitchSample;
       float RollSample;
-      public bool ContinousYawMode { get; set; }
+      public bool ContinuousYawMode { get; set; }
 
       //-----------------------------------------------------------------------
       public FreeSpacePlugin() {
-         ContinousYawMode = false;
+         ContinuousYawMode = false;
       }
 
       //----------------------------------------------------------------------- 
@@ -231,7 +231,7 @@ namespace FreePIE.Core.Plugins {
       public double Yaw {
          get {
             double yaw;
-            yaw = ContinousYawMode ? ContinuousYaw : YawSample;
+            yaw = ContinuousYawMode ? ContinuousYaw : YawSample;
                
             return yaw;
          }
@@ -271,8 +271,8 @@ namespace FreePIE.Core.Plugins {
       //-----------------------------------------------------------------------
       [Documentation("When true, yaw keeps increasing past a full turn instead of wrapping around")]
       public bool continuousYawMode {
-         get { return Device.ContinousYawMode; }
-         set { Device.ContinousYawMode = value; }
+         get { return Device.ContinuousYawMode; }
+         set { Device.ContinuousYawMode = value; }
       }
 
       //-----------------------------------------------------------------------

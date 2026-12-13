@@ -22,14 +22,14 @@ namespace FreePIE.Core.ScriptEngine.Globals.ScriptHelpers
     {
         private readonly Dictionary<string, double> deltaLastSamples;
         private readonly Dictionary<string, double> simpleLastSamples;
-        private readonly Dictionary<string, ContinuesRotationStrategy> continousRotationStrategies;
+        private readonly Dictionary<string, ContinuousRotationStrategy> continuousRotationStrategies;
         private readonly Dictionary<string, Stopwatch> stopwatches; 
 
         public FilterHelper()
         {
             deltaLastSamples = new  Dictionary<string, double>();
             simpleLastSamples = new Dictionary<string, double>();
-            continousRotationStrategies = new Dictionary<string, ContinuesRotationStrategy>();
+            continuousRotationStrategies = new Dictionary<string, ContinuousRotationStrategy>();
             stopwatches = new Dictionary<string, Stopwatch>();
         }
 
@@ -63,20 +63,6 @@ namespace FreePIE.Core.ScriptEngine.Globals.ScriptHelpers
             return x - lastSample;
         }
 
-        [Deprecated("continuousRotation")]
-        [NeedIndexer]
-        public double continousRotation(double x, string indexer)
-        {
-            return continuousRotation(x, indexer);
-        }
-
-        [Deprecated("continuousRotation")]
-        [NeedIndexer]
-        public double continousRotation(double x, Units unit, string indexer)
-        {
-            return continuousRotation(x, unit, indexer);
-        }
-
         [NeedIndexer]
         [Documentation("Removes the jump when an angle in radians wraps around, so the value keeps increasing past a full turn")]
         public double continuousRotation(double x, string indexer)
@@ -88,10 +74,10 @@ namespace FreePIE.Core.ScriptEngine.Globals.ScriptHelpers
         [Documentation("Removes the jump when an angle wraps around, so the value keeps increasing past a full turn")]
         public double continuousRotation(double x, Units unit, string indexer)
         {
-            if(!continousRotationStrategies.ContainsKey(indexer))
-                continousRotationStrategies[indexer] = new ContinuesRotationStrategy(unit);
+            if(!continuousRotationStrategies.ContainsKey(indexer))
+                continuousRotationStrategies[indexer] = new ContinuousRotationStrategy(unit);
 
-            var strategy = continousRotationStrategies[indexer];
+            var strategy = continuousRotationStrategies[indexer];
             strategy.Update(x);
 
             return strategy.Out;

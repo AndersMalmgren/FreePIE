@@ -102,19 +102,11 @@ namespace FreePIE.Core.Plugins
             return plugin.IsActive(processName);
         }
 
-        [Deprecated("activate")]
-        public bool setActive(string processName)
-        {
-            return plugin.Activate(processName);
-        }
-
         [Documentation("Brings the main window of the process to the front, returns false if the process is not running")]
         public bool activate(string processName)
         {
             return plugin.Activate(processName);
         }
-
-        [Deprecated("active")] public string getActive => active;
 
         [Documentation("Process name of the active window")]
         public string active => plugin.GetActiveWindowProcessName();

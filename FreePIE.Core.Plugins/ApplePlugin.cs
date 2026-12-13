@@ -158,7 +158,7 @@ namespace FreePIE.Core.Plugins
             return double.Parse(value, CultureInfo.InvariantCulture);
         }
 
-        public bool ContinousYawMode { get; set; }
+        public bool ContinuousYawMode { get; set; }
 
         public double Yaw
         {
@@ -167,7 +167,7 @@ namespace FreePIE.Core.Plugins
                 // TODO: synchronize thread access to the sample variables
                 // Hmmm I wonder if contention could cause some of the drift that I am experiencing
                 double yaw;
-                if (ContinousYawMode)
+                if (ContinuousYawMode)
                     yaw = (YawPeriod*2*Math.PI) + YawSample;
                 else
                     yaw = YawSample;
@@ -209,8 +209,8 @@ namespace FreePIE.Core.Plugins
         [Documentation("When true, yaw keeps increasing past a full turn instead of wrapping around")]
         public bool continuousYawMode
         {
-            get { return Device.ContinousYawMode; }
-            set { Device.ContinousYawMode = value; }
+            get { return Device.ContinuousYawMode; }
+            set { Device.ContinuousYawMode = value; }
         }
 
         [Documentation("Yaw in radians")]

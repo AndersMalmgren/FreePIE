@@ -5,12 +5,12 @@ using System.Text;
 
 namespace FreePIE.Core.ScriptEngine.Globals.ScriptHelpers.Strategies
 {
-    internal class ContinuesRotationStrategy
+    internal class ContinuousRotationStrategy
     {
         private readonly Units unit;
         private double previousSample;
 
-        public ContinuesRotationStrategy(Units unit)
+        public ContinuousRotationStrategy(Units unit)
         {
             this.unit = unit;
         }

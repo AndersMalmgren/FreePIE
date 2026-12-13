@@ -141,7 +141,7 @@ namespace FreePIE.Core.Plugins {
          }
       }
 
-      public bool ContinousYawMode { get; set; }
+      public bool ContinuousYawMode { get; set; }
 
       //-----------------------------------------------------------------------
       void SampleVuzixTracker() {
@@ -171,7 +171,7 @@ namespace FreePIE.Core.Plugins {
                SampleVuzixTracker();
 
             double yaw;
-            if (ContinousYawMode)
+            if (ContinuousYawMode)
                yaw = ContinuousYaw * DataModeScale;
             else
                yaw = YawSample * DataModeScale;
@@ -260,8 +260,8 @@ namespace FreePIE.Core.Plugins {
         [Documentation("When true, yaw keeps increasing past a full turn instead of wrapping around")]
         public bool continuousYawMode
         {
-            get { return vuzix.ContinousYawMode; }
-            set { vuzix.ContinousYawMode = value; }
+            get { return vuzix.ContinuousYawMode; }
+            set { vuzix.ContinuousYawMode = value; }
         }
 
         [Documentation("Head yaw in the unit set with DataUnits")]
