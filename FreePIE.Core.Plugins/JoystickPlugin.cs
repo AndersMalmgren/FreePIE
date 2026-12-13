@@ -60,6 +60,8 @@ namespace FreePIE.Core.Plugins
 
     public class Device : IDisposable
     {
+        private const int AxisRange = 32767;
+
         private readonly IDirectInputDevice8 joystick;
         private JoystickState state;
         private readonly GetPressedStrategy<int> getPressedStrategy;
@@ -69,7 +71,9 @@ namespace FreePIE.Core.Plugins
         public Device(IDirectInputDevice8 joystick)
         {
             this.joystick = joystick;
-            SetRange(-1000, 1000);
+            foreach (var deviceObject in joystick.GetObjects(DeviceObjectTypeFlags.Axis))
+                joystick.GetObjectPropertiesById(deviceObject.ObjectId).Range = new InputRange(-AxisRange, AxisRange);
+
             getPressedStrategy = new GetPressedStrategy<int>(GetDown);
         }
 
@@ -109,10 +113,9 @@ namespace FreePIE.Core.Plugins
                 ffb.Flush();
         }
 
-        public void SetRange(int lowerRange, int upperRange)
+        public static double Normalize(int value)
         {
-            foreach (var deviceObject in joystick.GetObjects(DeviceObjectTypeFlags.Axis))
-                joystick.GetObjectPropertiesById(deviceObject.ObjectId).Range = new InputRange(lowerRange, upperRange);
+            return AxisScale.ToNormalized(value, -AxisRange, AxisRange);
         }
 
         public bool GetPressed(int button)
@@ -142,12 +145,6 @@ namespace FreePIE.Core.Plugins
         [Documentation("Force feedback of the device")]
         public FfbSinkGlobal ffb { get { return device.Ffb; } }
 
-        [Documentation("Sets the range of the axes, the default is -1000 to 1000")]
-        public void setRange(int lowerRange, int upperRange)
-        {
-            device.SetRange(lowerRange, upperRange);
-        }
-
         [Documentation("True once when the button goes down, false until it has been released and pressed again")]
         public bool getPressed(int button)
         {
@@ -160,46 +157,46 @@ namespace FreePIE.Core.Plugins
             return device.GetDown(button);
         }
 
-        [Documentation("X axis")]
-        public int x
+        [Documentation("X axis, -1 to 1")]
+        public double x
         {
-            get { return State.X; }
+            get { return Device.Normalize(State.X); }
         }
 
-        [Documentation("Y axis")]
-        public int y
+        [Documentation("Y axis, -1 to 1")]
+        public double y
         {
-            get { return State.Y; }
+            get { return Device.Normalize(State.Y); }
         }
 
-        [Documentation("Z axis")]
-        public int z
+        [Documentation("Z axis, -1 to 1")]
+        public double z
         {
-            get { return State.Z;  }
+            get { return Device.Normalize(State.Z); }
         }
 
-        [Documentation("X rotation axis")]
-        public int xRotation
+        [Documentation("X rotation axis, -1 to 1")]
+        public double xRotation
         {
-            get { return State.RotationX; }
+            get { return Device.Normalize(State.RotationX); }
         }
 
-        [Documentation("Y rotation axis")]
-        public int yRotation
+        [Documentation("Y rotation axis, -1 to 1")]
+        public double yRotation
         {
-            get { return State.RotationY; }
+            get { return Device.Normalize(State.RotationY); }
         }
 
-        [Documentation("Z rotation axis")]
-        public int zRotation
+        [Documentation("Z rotation axis, -1 to 1")]
+        public double zRotation
         {
-            get { return State.RotationZ; }
+            get { return Device.Normalize(State.RotationZ); }
         }
 
-        [Documentation("The slider axes")]
-        public int[] sliders
+        [Documentation("The slider axes, -1 to 1")]
+        public double[] sliders
         {
-            get { return State.Sliders; }
+            get { return State.Sliders.Select(Device.Normalize).ToArray(); }
         }
 
         [Documentation("The point of view hats, the angle in hundredths of a degree clockwise from north or -1 when centered")]

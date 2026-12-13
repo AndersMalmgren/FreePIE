@@ -261,10 +261,10 @@ namespace FreePIE.Core.Plugins
         }
 
         [Documentation("Trigger, 0 to 1")]
-        public float trigger
+        public double trigger
         {
             get { return plugin.Controller[index].trigger; }
-            set { plugin.EmulatedData[index].Trigger = value; }
+            set { plugin.EmulatedData[index].Trigger = (float)Math.Max(0, Math.Min(1, value)); }
         }
 
         [Documentation("True while the stick is pressed in")]
@@ -275,17 +275,17 @@ namespace FreePIE.Core.Plugins
         }
 
         [Documentation("Stick horizontal axis, -1 to 1")]
-        public float joyx
+        public double joyx
         {
             get { return plugin.Controller[index].joystick_x; }
-            set { plugin.EmulatedData[index].JoystickX = value; }
+            set { plugin.EmulatedData[index].JoystickX = (float)AxisScale.Clamp(value); }
         }
 
         [Documentation("Stick vertical axis, -1 to 1")]
-        public float joyy
+        public double joyy
         {
             get { return plugin.Controller[index].joystick_y; }
-            set { plugin.EmulatedData[index].JoystickY = value; }
+            set { plugin.EmulatedData[index].JoystickY = (float)AxisScale.Clamp(value); }
         }
 
         [Documentation("X position in millimeters")]

@@ -67,35 +67,10 @@ namespace FreePIE.Core.Plugins
             get { return "ppJoy"; }
         }
 
-        public void SetAxis(int index, AxisTypes axisType, int value)
+        public void SetAxis(int index, AxisTypes axisType, double value)
         {
-            var device = GetDevice(index);
-
-            if(value < device.LowerRange || value > device.UpperRange)
-            {
-                throw new Exception(string.Format("Valid axis value {0} to {1}", device.LowerRange, device.UpperRange));
-            }
-
-            int newValue = (VirtualJoystick.MaxAnalogDataSourceVal/2) + 1;
-
-            if(value < 0)
-            {
-                var ratio = (double)value/device.LowerRange;
-                newValue = newValue - (int)(newValue*ratio);
-            } 
-            else if(value > 0)
-            {
-                var ratio = (double)value/device.UpperRange;
-                newValue = (int)(newValue*ratio) + newValue;
-            }
-
-            device.Joystick.SetAnalogDataSourceValue((int)axisType, newValue);
-
-        }
-
-        public void SetRange(int index, int lowerRange, int upperRange)
-        {
-            GetDevice(index).SetRange(lowerRange, upperRange);
+            var raw = AxisScale.ToRaw(value, VirtualJoystick.MinAnalogDataSourceVal, VirtualJoystick.MaxAnalogDataSourceVal);
+            GetJoystick(index).SetAnalogDataSourceValue((int)axisType, raw);
         }
 
         public void SetButton(int index, int button, bool pressed)
@@ -138,24 +113,13 @@ namespace FreePIE.Core.Plugins
         {
             private readonly PPJoyPlugin plugin;
             private SetPressedStrategy setPressedStrategy;
-            public int LowerRange { get; private set; }
-            public int UpperRange { get; private set; }
             public VirtualJoystick Joystick { get; private set;  }
 
             public Device(PPJoyPlugin plugin,  VirtualJoystick joystick)
             {
-                LowerRange = -1000;
-                UpperRange = 1000;
-
                 this.plugin = plugin;
                 Joystick = joystick;
                 setPressedStrategy = new SetPressedStrategy(OnPress, OnRelease);
-            }
-
-            public void SetRange(int lowerRange, int upperRange)
-            {
-                this.UpperRange = upperRange;
-                this.LowerRange = lowerRange;
             }
 
             public void AddPressed(int button)
@@ -198,16 +162,10 @@ namespace FreePIE.Core.Plugins
             this.plugin = plugin;
         }
 
-        [Documentation("Sets the axis to a value within the range set with setRange")]
-        public void setAxis(AxisTypes axisType, int value)
+        [Documentation("Sets the axis, -1 to 1")]
+        public void setAxis(AxisTypes axisType, double value)
         {
             plugin.SetAxis(index, axisType, value);
-        }
-
-        [Documentation("Sets the range of the values passed to setAxis, the default is -1000 to 1000")]
-        public void setRange(int lowerRange, int upperRange)
-        {
-            plugin.SetRange(index, lowerRange, upperRange);
         }
 
         [Documentation("Clicks the button, it is pressed now and released in the next iteration")]

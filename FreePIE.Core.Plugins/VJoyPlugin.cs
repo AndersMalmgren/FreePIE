@@ -68,7 +68,9 @@ namespace FreePIE.Core.Plugins
     {
         private readonly vJoy joystick;
         private readonly Dictionary<HID_USAGES, bool> enabledAxis;
-        private readonly Dictionary<HID_USAGES, int> currentAxisValue; 
+        private readonly Dictionary<HID_USAGES, long> axisMin;
+        private readonly Dictionary<HID_USAGES, long> axisMax;
+        private readonly Dictionary<HID_USAGES, double> currentAxisValue;
 
         private readonly int maxButtons;
         private readonly int maxDirPov;
@@ -122,19 +124,27 @@ namespace FreePIE.Core.Plugins
             if (error != null)
                 throw new Exception(string.Format(error, index));
 
-            long max = 0;
-            joystick.GetVJDAxisMax(index, HID_USAGES.HID_USAGE_X, ref max);
-            AxisMax = (int)max / 2 - 1;
-
             enabledAxis = new Dictionary<HID_USAGES, bool>();
+            axisMin = new Dictionary<HID_USAGES, long>();
+            axisMax = new Dictionary<HID_USAGES, long>();
             foreach (HID_USAGES axis in Enum.GetValues(typeof (HID_USAGES)))
+            {
                 enabledAxis[axis] = joystick.GetVJDAxisExist(index, axis);
+                if (!enabledAxis[axis])
+                    continue;
+
+                long min = 0, max = 0;
+                joystick.GetVJDAxisMin(index, axis, ref min);
+                joystick.GetVJDAxisMax(index, axis, ref max);
+                axisMin[axis] = min;
+                axisMax[axis] = max;
+            }
 
             maxButtons = joystick.GetVJDButtonNumber(index);
             maxDirPov = joystick.GetVJDDiscPovNumber(index);
             maxContinuousPov = joystick.GetVJDContPovNumber(index);
 
-            currentAxisValue = new Dictionary<HID_USAGES, int>();
+            currentAxisValue = new Dictionary<HID_USAGES, double>();
 
             joystick.ResetVJD(index);
         }
@@ -162,16 +172,17 @@ namespace FreePIE.Core.Plugins
             setPressedStrategy.Do();
         }
 
-        public void SetAxis(int x, HID_USAGES usage)
+        public void SetAxis(double value, HID_USAGES usage)
         {
             if(!enabledAxis[usage])
                 throw new Exception(string.Format("Axis {0} not enabled, enable it from VJoy config", usage));
 
-            joystick.SetAxis(x + AxisMax, Index, usage);
-            currentAxisValue[usage] = x;
+            value = AxisScale.Clamp(value);
+            joystick.SetAxis(AxisScale.ToRaw(value, axisMin[usage], axisMax[usage]), Index, usage);
+            currentAxisValue[usage] = value;
         }
 
-        public int GetAxis(HID_USAGES usage)
+        public double GetAxis(HID_USAGES usage)
         {
             return currentAxisValue.ContainsKey(usage) ? currentAxisValue[usage] : 0;
         }
@@ -194,7 +205,6 @@ namespace FreePIE.Core.Plugins
 
         public VJoyGlobal Global { get; private set; }
         public uint Index { get; private set; }
-        public int AxisMax { get; private set; }
 
         public VjoyVersionGlobal Version { get; private set; }
 
@@ -256,62 +266,60 @@ namespace FreePIE.Core.Plugins
             this.holder = holder;
         }
 
-        [Documentation("Axes go from -axisMax to axisMax")]
-        public int axisMax { get { return holder.AxisMax; }}
         [Documentation("Maximum value of an analog POV hat, hundredths of a degree (35900)")]
         public int continuousPovMax { get { return VJoyGlobalHolder.ContinuousPovMax; } }
 
-        [Documentation("X axis, -axisMax to axisMax")]
-        public int x
+        [Documentation("X axis, -1 to 1")]
+        public double x
         {
             get { return holder.GetAxis(HID_USAGES.HID_USAGE_X); }
             set { holder.SetAxis(value, HID_USAGES.HID_USAGE_X); }
         }
 
-        [Documentation("Y axis, -axisMax to axisMax")]
-        public int y
+        [Documentation("Y axis, -1 to 1")]
+        public double y
         {
             get { return holder.GetAxis(HID_USAGES.HID_USAGE_Y); }
             set { holder.SetAxis(value, HID_USAGES.HID_USAGE_Y); }
         }
 
-        [Documentation("Z axis, -axisMax to axisMax")]
-        public int z
+        [Documentation("Z axis, -1 to 1")]
+        public double z
         {
             get { return holder.GetAxis(HID_USAGES.HID_USAGE_Z); }
             set { holder.SetAxis(value, HID_USAGES.HID_USAGE_Z); }
         }
 
-        [Documentation("X rotation axis, -axisMax to axisMax")]
-        public int rx
+        [Documentation("X rotation axis, -1 to 1")]
+        public double rx
         {
             get { return holder.GetAxis(HID_USAGES.HID_USAGE_RX); }
             set { holder.SetAxis(value, HID_USAGES.HID_USAGE_RX); }
         }
 
-        [Documentation("Y rotation axis, -axisMax to axisMax")]
-        public int ry
+        [Documentation("Y rotation axis, -1 to 1")]
+        public double ry
         {
             get { return holder.GetAxis(HID_USAGES.HID_USAGE_RY); }
             set { holder.SetAxis(value, HID_USAGES.HID_USAGE_RY); }
         }
 
-        [Documentation("Z rotation axis, -axisMax to axisMax")]
-        public int rz
+        [Documentation("Z rotation axis, -1 to 1")]
+        public double rz
         {
             get { return holder.GetAxis(HID_USAGES.HID_USAGE_RZ); }
             set { holder.SetAxis(value, HID_USAGES.HID_USAGE_RZ); }
         }
 
-        [Documentation("Slider axis, -axisMax to axisMax")]
-        public int slider
+        [Documentation("Slider axis, -1 to 1")]
+        public double slider
         {
             get { return holder.GetAxis(HID_USAGES.HID_USAGE_SL0); }
             set { holder.SetAxis(value, HID_USAGES.HID_USAGE_SL0); }
         }
 
-        [Documentation("Dial axis, -axisMax to axisMax")]
-        public int dial
+        [Documentation("Dial axis, -1 to 1")]
+        public double dial
         {
             get { return holder.GetAxis(HID_USAGES.HID_USAGE_SL1); }
             set { holder.SetAxis(value, HID_USAGES.HID_USAGE_SL1); }
